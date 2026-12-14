@@ -527,7 +527,7 @@ h2 .acc{color:var(--petro)}
   <div class="wrap">
     <div class="pg-hd"><h2>Quem dispara: <span class="acc">o paciente ou o ventilador?</span></h2><div class="pg-sub">A resposta está logo antes de cada ciclo.</div></div>
     <p class="pg-intro">No ciclo controlado, o ventilador começa pelo relógio. No ciclo assistido, o esforço do paciente baixa a pressão e o ventilador responde.</p>
-    <div class="pg-grid" style="grid-template-columns:1fr 1fr"><div class="blk "><div class="blk-h"><span class="n">1</span><span class="t">Ciclo controlado</span><span class="tg">pelo tempo</span></div><div class="mon"><canvas data-pm="n9a" style="height:250px"></canvas><div class="cap">Paw 0–40 cmH₂O · Fluxo ±90 L/min · Volume 0–1000 mL</div></div><ul class="bul sm"><li>A pressão sai reta da PEEP.</li><li>O ciclo começa pelo tempo programado.</li></ul></div><div class="blk "><div class="blk-h"><span class="n">2</span><span class="t">Ciclo assistido</span><span class="tg">pelo paciente</span></div><div class="mon"><canvas data-pm="n9b" style="height:250px"></canvas><div class="cap">Paw 0–40 cmH₂O · Fluxo ±90 L/min · Volume 0–1000 mL</div></div><ul class="bul sm"><li>Pequena queda abaixo da PEEP antes da subida.</li><li>O esforço do paciente iniciou o ciclo.</li></ul></div><div class="blk "><div class="blk-h"><span class="n">3</span><span class="t">Disparo por pressão</span><span class="tg">sensibilidade</span></div><p class="small">O esforço baixa a pressão do circuito até o limiar programado (por exemplo, −2 cmH₂O).</p></div><div class="blk "><div class="blk-h"><span class="n">4</span><span class="t">Disparo por fluxo</span><span class="tg">sensibilidade</span></div><p class="small">O esforço desvia um pequeno fluxo (por exemplo, 2 L/min), que o sensor percebe. Na tela, a queda de pressão pode ser mínima.</p></div></div>
+    <div class="pg-grid" style="grid-template-columns:1fr 1fr"><div class="blk "><div class="blk-h"><span class="n">1</span><span class="t">Ciclo controlado</span><span class="tg">pelo tempo</span></div><div class="mon"><canvas data-pm="n9a" style="height:250px"></canvas><div class="cap">Paw 0–40 cmH₂O · Fluxo ±90 L/min · Volume 0–1000 mL</div></div><ul class="bul sm"><li>A pressão sai reta da PEEP.</li><li>O ciclo começa pelo tempo programado.</li></ul></div><div class="blk "><div class="blk-h"><span class="n">2</span><span class="t">Ciclo assistido</span><span class="tg">pelo paciente</span></div><div class="mon"><canvas data-pm="n9b" style="height:250px"></canvas><div class="cap">Paw 0–40 cmH₂O · Fluxo ±90 L/min · Volume 0–1000 mL</div></div><ul class="bul sm"><li><b style="color:#d92b3d">Em vermelho:</b> o entalhe negativo na pressão e a pequena subida do fluxo, logo antes do ciclo.</li><li>É a assinatura do esforço do paciente: foi ele quem disparou.</li></ul></div><div class="blk "><div class="blk-h"><span class="n">3</span><span class="t">Disparo por pressão</span><span class="tg">zoom no disparo</span></div><div class="mon"><canvas data-pm="n9p" style="height:210px"></canvas><div class="cap">zoom · Paw 0–12 cmH₂O · Fluxo −30 a 60 L/min · 3 s</div></div><p class="small" style="margin-top:6px">O circuito fica fechado; o esforço <b>baixa a pressão</b> até o limiar (ex.: 2 abaixo da PEEP). Só então o ventilador dispara.</p></div><div class="blk "><div class="blk-h"><span class="n">4</span><span class="t">Disparo por fluxo</span><span class="tg">zoom no disparo</span></div><div class="mon"><canvas data-pm="n9f" style="height:210px"></canvas><div class="cap">zoom · Paw 0–12 cmH₂O · Fluxo ±10 L/min · 3 s</div></div><p class="small" style="margin-top:6px">O esforço <b>puxa um pouco de fluxo</b> (ex.: 2 L/min) e o sensor percebe. A pressão quase não cai: por isso costuma ser mais fácil para o paciente.</p></div></div>
   </div>
 </section>
 
@@ -2518,6 +2518,7 @@ function vsim(o){
   const S={t:[],paw:[],q:[],vd:[],ph:[],palv:[],pm:[]};const ev=[];
   let V=o.V0||0,vd=0,ph='e',b=null,bi=0,tb=0,tf=0,qpk=0,Ve0=1e-6,cur=null,i=0;
   for(let t=0;t<Tt;t+=dt){
+    if(o._fire&&ph==='e'){o._fire=0;br.splice(bi,0,Object.assign({mode:'VCV',vt:500,flow:40,pause:0},o.b,{t0:t}));}
     if(bi<br.length&&t>=br[bi].t0&&(ph==='e')){b=br[bi];bi++;ph='i';tb=t;qpk=0;vd=0;cur={t0:t,b};ev.push(cur);if(b.C)C=b.C/1000;
       if(b.mode==='VCV'){const Q=b.flow/60;tf=b.ramp?2*(b.vt/1000)/Q:(b.vt/1000)/Q;}}
     const P=pm(t),pe=pel(V);let Q,paw;
@@ -2532,7 +2533,9 @@ function vsim(o){
     else if(ph==='p'){Q=0;paw=o.peep+pe-P;if(t-tb>=tf+b.pause){ph='e';cur.te=t;Ve0=Math.max(V,1e-6);}}
     else if(o.ep&&t>=o.ep[0]+W&&t<o.ep[1]+W){Q=0;paw=o.peep+pe;}
     else{const rel=Math.max(0,Math.min(1,V/Ve0)),Re=o.R*(1+o.flim*(1-rel));Q=(P-pe)/Re;
-      paw=o.peep;if(!br.length||o.cpap)paw=o.peep-o.cpapK*Q;}
+      paw=o.peep;if(!br.length||o.cpap)paw=o.peep-o.cpapK*Q;
+      if(o.trig&&P>0.05){if(o.trig.type==='p'){Q=Math.min(Q,0);paw=o.peep+pe-P+(Q<0?0:0);if(Q>=0)paw=o.peep-Math.max(0,P-pe);if(paw<=o.peep-o.trig.sens&&t-(cur?cur.t0:-9)>0.8)o._fire=1;}
+        else{paw=o.peep-20*Math.max(Q,0);if(Q*60>=o.trig.sens&&t-(cur?cur.t0:-9)>0.8)o._fire=1;}}}
     V+=Q*dt;const qm=Q<0?Q*(1-o.leak):Q;vd+=qm*dt;
     if(i%4===0&&t>=W){S.t.push(t-W);S.paw.push(paw);S.q.push(qm*60);S.vd.push(vd*1000);S.ph.push(ph);S.palv.push(o.peep+pe);S.pm.push(P);}
     i++;}
@@ -2598,6 +2601,9 @@ class PMon{
       for(let j=0;j<S.t.length;j++){const t=S.t[j];if(t>lim)break;if(gap&&!dash&&t>gap[0]&&t<gap[1]){pen=false;continue;}const x=X(t),y=Math.max(A.y0-6,Math.min(A.y1+4,A.Y(arr[j])));pen?g.lineTo(x,y):g.moveTo(x,y);pen=true;}
       g.stroke();g.shadowBlur=0;g.setLineDash([]);});
     if(this.ref)trace(this.ref,true,c.refA);trace(r,false);
+    (c.red||[]).forEach(([t0,t1,k])=>{if(!L.includes(k))return;if(!this.full&&t0>this.x)return;const A=LA(k),S=r.S,arr=S[PKEY[k]];g.strokeStyle='#ff3b4e';g.lineWidth=4.5;g.shadowColor='#ff3b4e';g.shadowBlur=10;g.beginPath();let pen=false;
+      for(let j=rAt(r,t0);j<S.t.length&&S.t[j]<=Math.min(t1,lim);j++){const x=X(S.t[j]),y=Math.max(A.y0-6,Math.min(A.y1+4,A.Y(arr[j])));pen?g.lineTo(x,y):g.moveTo(x,y);pen=true;}g.stroke();g.shadowBlur=0;
+      if(this.full||t1<=this.x){const jx=k==='F'?rMax(r,PKEY[k],t0,t1):rMax(r,PKEY[k],t0,t1,true);if(jx!=null){const x=X(S.t[jx]),y=Math.max(A.y0-6,Math.min(A.y1+4,A.Y(arr[jx])));g.strokeStyle='#ff3b4e';g.lineWidth=2.2;g.beginPath();g.arc(x,y,11,0,7);g.stroke();}}});
     if(!this.full||(gap)){const tt=this.full?gap[0]:this.x;L.forEach(k=>{const A=LA(k),j=rAt(r,tt);g.fillStyle='#fff';g.beginPath();g.arc(X(r.S.t[j]),Math.max(A.y0-6,Math.min(A.y1+4,A.Y(r.S[PKEY[k]][j]))),3,0,7);g.fill();});}
     if(c.cur!=null&&this.full){const x=X(c.cur);g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.6;g.setLineDash([5,4]);g.beginPath();g.moveTo(x,pt);g.lineTo(x,H-pb);g.stroke();g.setLineDash([]);
       L.forEach(k=>{const A=LA(k),j=rAt(r,c.cur);g.fillStyle=PCOL[k];g.beginPath();g.arc(x,A.Y(r.S[PKEY[k]][j]),5.5,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();});}
@@ -2675,7 +2681,13 @@ Object.assign(PGC,{
  n7b:{sim:PC,co:[{a:'top',txt:'fixo: pressão',dx:30,dy:-4},{a:'qi0',txt:'livre: fluxo',dx:34,dy:6,col:'#ffd166'},{a:'vt',txt:'livre: volume',dx:26,dy:8,col:'#ffd166'}]},
  n8:()=>{const s=X(NV,{T:6});const r=vsim(s);return{r,shade:shadeOf(r,'disparo'),live:true};},
  n9a:{sim:NV,co:[{a:'pk',c:0,txt:'sai reta da PEEP',dx:30,dy:20,col:'#7ff5ea'}]},
- n9b:{sim:X(NV,{effAll:{amp:3,dur:0.7,lead:0.14}}),co:[{a:'trig',c:0,txt:'queda antes da subida',dx:-20,dy:-40,col:'#ffd166'},{a:'trig',c:1,txt:'esforço',dx:20,dy:-36,col:'#ffd166'}]},
+ n9b:()=>{const E=[1.0,6.0].map(t=>({t0:t,amp:5,dur:0.8}));const r=vsim({R:10.5,T:10,breaths:[],trig:{type:'f',sens:6},eff:E,b:{flow:40}});
+   const red=[];r.br.forEach((b,i)=>{['P','F'].forEach(k=>red.push([E[i].t0,b.t0-0.004,k]));});const b1=r.br[1];
+   return{r,sc:{P:[0,32]},red,co:[{lane:'P',t:b1.t0-0.03,txt:'entalhe na pressão',dx:-170,dy:-22,col:'#ff8a95'},{lane:'F',t:b1.t0-0.03,txt:'o fluxo sobe antes do ciclo',dx:-230,dy:-26,col:'#ff8a95'}]};},
+ n9p:()=>{const r=vsim({R:10.5,T:3,breaths:[],trig:{type:'p',sens:2},eff:[{t0:0.7,amp:6,dur:0.9}],b:{flow:40}});const b=r.br[0];return{r,lanes:['P','F'],sc:{P:[0,12],F:[-30,60]},live:false,red:b?[[0.7,b.t0-0.004,'P'],[0.7,b.t0-0.004,'F']]:[],hl:[{lane:'P',v:3,txt:'limiar: PEEP − 2',col:'#ffd166'}],
+   shade:[[0.7,b?b.t0:1,null,'rgba(255,209,102,.14)']],co:b?[{lane:'P',t:b.t0-0.01,v:3,txt:'entalhe −2: disparou',dx:30,dy:22,col:'#ff8a95'},{lane:'F',t:b.t0-0.2,txt:'fluxo zero até disparar',dx:-60,dy:-26}]:[]};},
+ n9f:()=>{const r=vsim({R:10.5,T:3,breaths:[],trig:{type:'f',sens:2},eff:[{t0:0.7,amp:6,dur:0.9}],b:{flow:40}});const b=r.br[0];return{r,lanes:['P','F'],sc:{P:[0,12],F:[-10,10]},live:false,red:b?[[0.7,b.t0-0.004,'P'],[0.7,b.t0-0.004,'F']]:[],hl:[{lane:'F',v:2,txt:'limiar: 2 L/min',col:'#ffd166'}],
+   shade:[[0.7,b?b.t0:1,null,'rgba(255,209,102,.14)']],co:b?[{lane:'F',t:b.t0-0.01,v:2,txt:'fluxo +2 L/min: disparou',dx:-180,dy:-4,col:'#ff8a95'},{lane:'P',t:b.t0-0.05,txt:'pressão quase não cai',dx:-170,dy:-14}]:[]};},
  n11:{sim:NV},
  n12:{sim:NVP,co:[{a:'peep',txt:'PEEP 5',dx:10,dy:-22},{a:'rise',txt:'subida',dx:-80,dy:-14},{a:'pk',txt:'pico {pk}',dx:24,dy:-10},{a:'pl',txt:'platô {pl}',dx:34,dy:8}]},
  n13a:{sim:NV,co:[{a:'rise',txt:'rampa: sobe com o volume',dx:-10,dy:-36},{a:'pk',txt:'pico {pk}',dx:24,dy:4}]},
