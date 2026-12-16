@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATLAS VM IQI · Módulo 0 — O básico do básico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#03191f; --bg2:#062831; --petro:#0b4652; --petro2:#0e5a68; --line:#16707f;
+  --turq:#19d3c5; --turq2:#7ff5ea; --white:#f2fbfc; --muted:#9cc3c9; --dim:#5f8d95;
+  --red:#ff5d6c; --green:#3ee08f; --yellow:#ffd166;
+  --cP:#ff9f5a; --cF:#19d3c5; --cV:#8fa8ff;
+  --r:18px;
+  --fs:clamp(15px,1.15vw + 9px,22px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--white);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:var(--fs);line-height:1.45;overflow:hidden}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+#deck{position:fixed;inset:0;bottom:52px}
+.slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:clamp(18px,3.2vw,56px) clamp(16px,4.5vw,84px) 40px;
+  background:radial-gradient(1200px 700px at 85% -10%,rgba(25,211,197,.12),transparent 60%),radial-gradient(900px 600px at -10% 110%,rgba(14,90,104,.55),transparent 60%),linear-gradient(160deg,var(--bg2),var(--bg));
+  opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .45s,transform .45s,visibility .45s}
+.slide.active{opacity:1;visibility:visible;transform:none}
+.slide::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
+  background-image:linear-gradient(var(--turq) 1px,transparent 1px),linear-gradient(90deg,var(--turq) 1px,transparent 1px);background-size:44px 44px}
+.wrap{max-width:1500px;margin:0 auto;position:relative}
+.kicker{font-size:.72em;letter-spacing:.18em;text-transform:uppercase;color:var(--turq);font-weight:700;margin-bottom:.5em;display:flex;gap:.6em;align-items:center}
+.kicker .pill{background:rgba(25,211,197,.14);border:1px solid rgba(25,211,197,.4);padding:.15em .7em;border-radius:99px;letter-spacing:.08em}
+h1{font-size:2.6em;line-height:1.08;font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.85em;line-height:1.12;font-weight:800;letter-spacing:-.015em;margin-bottom:.45em}
+h3{font-size:1.1em;font-weight:700;margin-bottom:.35em;color:var(--turq2)}
+p{margin-bottom:.6em}
+.lead{font-size:1.15em;color:var(--muted);max-width:60ch}
+.grad{background:linear-gradient(90deg,var(--white),var(--turq2) 60%,var(--turq));-webkit-background-clip:text;background-clip:text;color:transparent}
+.grid{display:grid;gap:clamp(12px,1.6vw,26px)}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g21{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+@media (max-width:900px){.g2,.g3,.g4,.g21{grid-template-columns:1fr}h1{font-size:2em}h2{font-size:1.45em}}
+.card{background:linear-gradient(180deg,rgba(14,90,104,.35),rgba(6,40,49,.55));border:1px solid rgba(25,211,197,.22);border-radius:var(--r);padding:clamp(14px,1.4vw,24px);position:relative;backdrop-filter:blur(4px)}
+.card.red{border-color:rgba(255,93,108,.55);background:linear-gradient(180deg,rgba(255,93,108,.12),rgba(6,40,49,.55))}
+.card.green{border-color:rgba(62,224,143,.5);background:linear-gradient(180deg,rgba(62,224,143,.10),rgba(6,40,49,.55))}
+.card.yellow{border-color:rgba(255,209,102,.55);background:linear-gradient(180deg,rgba(255,209,102,.10),rgba(6,40,49,.55))}
+.tag{display:inline-block;font-size:.66em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.2em .6em;border-radius:6px;margin-bottom:.5em}
+.t-ev{background:rgba(62,224,143,.15);color:var(--green);border:1px solid rgba(62,224,143,.4)}
+.t-int{background:rgba(143,168,255,.15);color:var(--cV);border:1px solid rgba(143,168,255,.4)}
+.t-sim{background:rgba(255,159,90,.15);color:var(--cP);border:1px solid rgba(255,159,90,.4)}
+.t-peg{background:rgba(255,209,102,.15);color:var(--yellow);border:1px solid rgba(255,209,102,.45)}
+.t-dan{background:rgba(255,93,108,.15);color:var(--red);border:1px solid rgba(255,93,108,.45)}
+.formula{font-family:'JetBrains Mono',monospace;font-size:1.25em;background:rgba(0,0,0,.28);border:1px solid rgba(25,211,197,.3);border-radius:12px;padding:.55em .9em;display:inline-block;margin:.3em 0 .6em;color:var(--turq2)}
+.big-quote{font-size:2.1em;font-weight:300;line-height:1.2;letter-spacing:-.01em;max-width:24ch}
+.big-quote b{font-weight:800;color:var(--turq2)}
+.muted{color:var(--muted)} .small{font-size:.8em} .xs{font-size:.68em}
+ul.clean{list-style:none} ul.clean li{padding:.28em 0 .28em 1.3em;position:relative}
+ul.clean li::before{content:"";position:absolute;left:0;top:.82em;width:.55em;height:.55em;border-radius:50%;background:var(--turq);box-shadow:0 0 10px var(--turq)}
+.btn{font:inherit;font-size:.85em;cursor:pointer;border-radius:12px;padding:.55em 1em;border:1px solid rgba(25,211,197,.55);background:rgba(25,211,197,.12);color:var(--white);font-weight:600;transition:.2s}
+.btn:hover{background:rgba(25,211,197,.28)} .btn.on{background:var(--turq);color:#02262b;border-color:var(--turq)}
+.btn.ghost{background:transparent}
+.btn.ghost.on{background:var(--turq);color:#02262b;border-color:var(--turq)}
+.row{display:flex;gap:.6em;flex-wrap:wrap;align-items:center}
+.hide{display:none!important}
+.reveal-box{margin-top:.6em;padding:.8em 1em;border-left:3px solid var(--turq);background:rgba(25,211,197,.08);border-radius:0 12px 12px 0;animation:fade .4s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* quiz */
+.quiz{margin:.4em 0}
+.quiz .q{font-weight:700;margin-bottom:.6em}
+.quiz .opts{display:grid;gap:.5em}
+.quiz .opt{text-align:left;font:inherit;font-size:.92em;cursor:pointer;padding:.65em .9em;border-radius:12px;border:1px solid rgba(156,195,201,.3);background:rgba(0,0,0,.2);color:var(--white);transition:.2s}
+.quiz .opt:hover{border-color:var(--turq)}
+.quiz .opt.ok{border-color:var(--green);background:rgba(62,224,143,.16)}
+.quiz .opt.bad{border-color:var(--red);background:rgba(255,93,108,.14)}
+.quiz .opt[disabled]{cursor:default}
+.quiz .exp{margin-top:.7em}
+/* nav */
+#nav{position:fixed;left:0;right:0;bottom:0;height:52px;background:rgba(3,25,31,.92);border-top:1px solid rgba(25,211,197,.25);display:flex;align-items:center;gap:10px;padding:0 12px;z-index:50;backdrop-filter:blur(8px)}
+#nav .nb{font:inherit;font-size:15px;background:transparent;border:1px solid rgba(25,211,197,.4);color:var(--white);border-radius:10px;height:36px;min-width:40px;padding:0 10px;cursor:pointer}
+#nav .nb:hover{background:rgba(25,211,197,.18)}
+#prog{flex:1;height:5px;background:rgba(255,255,255,.08);border-radius:9px;overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--turq),var(--turq2));transition:width .4s}
+#cnt{font-size:13px;color:var(--muted);min-width:64px;text-align:center}
+#brand{font-size:12px;color:var(--dim);white-space:nowrap}
+@media (max-width:700px){#brand{display:none}}
+#notes{position:fixed;right:12px;bottom:62px;width:min(460px,calc(100vw - 24px));max-height:45vh;overflow:auto;background:rgba(3,25,31,.97);border:1px solid var(--turq);border-radius:14px;padding:14px 16px;font-size:14px;z-index:60;display:none;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#notes.on{display:block}
+#notes h4{color:var(--turq);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+#index{position:fixed;inset:0 0 52px 0;background:rgba(3,25,31,.97);z-index:55;overflow:auto;padding:30px;display:none}
+#index.on{display:block}
+#index ol{columns:2 320px;max-width:1100px;margin:0 auto;font-size:15px}
+#index li{margin:4px 0 4px 1.4em;cursor:pointer;color:var(--muted)} #index li:hover{color:var(--turq2)}
+/* cover */
+.cover{display:flex;flex-direction:column;justify-content:center;min-height:100%}
+#coverCanvas{position:absolute;top:10%;right:2%;width:46%;height:68%;opacity:.4}
+@media (max-width:900px){#coverCanvas{width:100%;top:2%;height:40%;opacity:.25}}
+.logo{display:flex;align-items:center;gap:.6em;font-weight:800;letter-spacing:.12em;color:var(--turq)}
+.logo svg{width:2.2em;height:2.2em}
+/* atlas card */
+.atlas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:1100px){.atlas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.atlas{grid-template-columns:1fr}}
+.atlas .it{padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid rgba(25,211,197,.2);font-size:.86em}
+.atlas .it .h{font-size:.72em;letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin-bottom:.35em;display:flex;align-items:center;gap:.45em}
+.atlas .it.peg{border-color:rgba(255,209,102,.5)} .atlas .it.peg .h{color:var(--yellow)}
+.atlas .it.fr{grid-column:1/-1;text-align:center;font-size:1.15em;font-weight:700;color:var(--turq2);border-color:var(--turq);background:rgba(25,211,197,.08)}
+.atlas .it .h{color:var(--turq)}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:14px}
+@media (max-width:1000px){.sim{grid-template-columns:1fr}}
+.monitor{background:#010d10;border:1px solid rgba(25,211,197,.35);border-radius:16px;padding:8px;position:relative;box-shadow:inset 0 0 40px rgba(25,211,197,.06)}
+.monitor canvas{display:block;width:100%;border-radius:10px}
+.readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+@media (max-width:620px){.readouts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro{background:#021418;border:1px solid rgba(25,211,197,.2);border-radius:10px;padding:6px 10px}
+.ro .l{font-size:.6em;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.ro .v{font-family:'JetBrains Mono',monospace;font-size:1.25em;font-weight:600}
+.ro .u{font-size:.55em;color:var(--dim);margin-left:3px}
+.ro.alarm{border-color:var(--red);box-shadow:0 0 14px rgba(255,93,108,.35)} .ro.alarm .v{color:var(--red)}
+.ro.warn{border-color:var(--yellow)} .ro.warn .v{color:var(--yellow)}
+.ctrl{background:rgba(0,0,0,.25);border:1px solid rgba(25,211,197,.22);border-radius:16px;padding:12px 14px}
+.ctrl .sec{font-size:.66em;letter-spacing:.14em;text-transform:uppercase;color:var(--turq);font-weight:800;margin:.6em 0 .3em}
+.sl{display:grid;grid-template-columns:7.2em 1fr 4.6em;gap:8px;align-items:center;font-size:.78em;margin:3px 0}
+.sl output{font-family:'JetBrains Mono',monospace;text-align:right;color:var(--turq2)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--petro2),var(--turq));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--white);border:3px solid var(--turq);cursor:pointer;box-shadow:0 0 10px var(--turq)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--white);border:3px solid var(--turq);cursor:pointer}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs .btn{font-size:.72em;padding:.4em .8em}
+.lungc{width:100%;height:190px;display:block}
+.exp-card{border:1px solid rgba(25,211,197,.25);border-radius:12px;padding:10px 12px;margin:8px 0;background:rgba(0,0,0,.18);font-size:.85em}
+.exp-card .t{font-weight:700;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+table.tb{width:100%;border-collapse:collapse;font-size:.82em}
+table.tb th,table.tb td{border-bottom:1px solid rgba(25,211,197,.2);padding:.55em .6em;text-align:left;vertical-align:top}
+table.tb th{color:var(--turq);font-size:.85em;letter-spacing:.06em;text-transform:uppercase}
+table.tb td b{color:var(--turq2)}
+.stack{display:flex;flex-direction:column-reverse;height:300px;width:110px;border-radius:12px;overflow:hidden;border:1px solid rgba(25,211,197,.35);background:rgba(0,0,0,.25)}
+.stack div{display:flex;align-items:center;justify-content:center;font-size:.7em;font-weight:700;color:#02262b;transition:height .5s;overflow:hidden;text-align:center}
+.loci{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.locus{cursor:pointer;border-radius:14px;padding:14px;border:1px solid rgba(25,211,197,.25);background:rgba(0,0,0,.2);transition:.25s}
+.locus:hover{border-color:var(--turq);transform:translateY(-2px)}
+.locus .n{font-family:'JetBrains Mono',monospace;color:var(--turq);font-size:.75em}
+.locus .ttl{font-weight:800;margin:.2em 0}
+.locus .ans{display:none;font-size:.85em;color:var(--muted);margin-top:.4em}
+.locus.open .ans{display:block;animation:fade .4s}
+.mn{border-radius:14px;padding:14px 16px;background:rgba(0,0,0,.22);border:1px solid rgba(25,211,197,.25)}
+.mn .k{font-size:1.35em;font-weight:800;color:var(--turq2);letter-spacing:.02em}
+.case-head{display:flex;gap:14px;align-items:flex-start}
+.case-head .ico{font-size:2.2em;line-height:1}
+.vitals{display:flex;gap:8px;flex-wrap:wrap;margin:.5em 0}
+.vitals span{font-family:'JetBrains Mono',monospace;font-size:.78em;background:#021418;border:1px solid rgba(25,211,197,.3);padding:.25em .6em;border-radius:8px}
+.vitals span.bad{border-color:var(--red);color:var(--red)}
+.step{display:none}.step.show{display:block;animation:fade .45s}
+canvas.wv{width:100%;display:block;background:#010d10;border-radius:12px;border:1px solid rgba(25,211,197,.3)}
+.wave-box{margin-top:10px;padding:10px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(25,211,197,.35);animation:fade .5s}
+.wave-box .wh{font-size:.62em;letter-spacing:.14em;text-transform:uppercase;color:var(--turq);font-weight:800;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hotlist{list-style:none;display:grid;gap:6px;align-content:start}
+.hotlist li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;border:1px solid rgba(25,211,197,.2);background:rgba(0,0,0,.2);cursor:pointer;font-size:.8em;transition:.2s}
+.hotlist li:hover,.hotlist li.on{border-color:var(--turq);background:rgba(25,211,197,.12)}
+.hotlist li b.n.l{background:var(--muted)}
+.hotlist li b.n{flex:0 0 1.7em;height:1.7em;border-radius:50%;background:var(--turq);color:#02262b;display:flex;align-items:center;justify-content:center;font-size:.9em}
+.phasebox{min-height:9em}
+canvas.plot{width:100%;height:260px;display:block;background:#010d10;border-radius:12px;border:1px solid rgba(25,211,197,.25)}
+.ref li{margin:.45em 0 .45em 1.2em;font-size:.78em;color:var(--muted)}
+.ref li b{color:var(--white)}
+.ref a{color:var(--turq2)}
+.fadein>*{animation:fade .6s both}
+.journey{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.journey span{padding:.5em .9em;border-radius:99px;border:1px solid rgba(25,211,197,.45);background:rgba(25,211,197,.08);font-weight:600;font-size:.85em}
+.journey i{color:var(--turq);font-style:normal}
+</style>
+<style>.phasebox{min-height:9em}
+.portal{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:5vw;background:radial-gradient(900px 500px at 50% 40%,rgba(25,211,197,.16),transparent 70%),rgba(3,25,31,.96);backdrop-filter:blur(10px);transition:opacity .55s,visibility .55s}
+.portal.done{opacity:0;visibility:hidden;pointer-events:none}
+.portal-in{max-width:1100px;text-align:center}
+.portal-q{font-size:clamp(28px,3.6vw,58px);font-weight:300;line-height:1.18;letter-spacing:-.01em;margin:.4em 0 .5em;background:linear-gradient(90deg,#fff,#7ff5ea);-webkit-background-clip:text;background-clip:text;color:transparent}
+.portal-ask{color:var(--muted);font-size:1em}
+.portal-f{margin:14px auto 0;max-width:820px;padding:12px 16px;border-radius:14px;background:rgba(25,211,197,.1);border:1px solid rgba(25,211,197,.4);font-size:.95em;animation:fade .4s}
+.portal-re{position:absolute;top:12px;right:14px;z-index:15;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,209,102,.6);background:rgba(255,209,102,.12);color:var(--yellow);font-size:18px;cursor:pointer}
+.afo{border-left:3px solid var(--yellow);background:linear-gradient(90deg,rgba(255,209,102,.08),transparent);border-radius:0 14px 14px 0;padding:10px 14px;margin-top:12px}
+.afo-q{font-size:1.02em;font-style:italic;color:#fff}
+.afo-star{color:var(--yellow);font-style:normal}
+.afo-b{font:inherit;font-size:.68em;margin-top:6px;background:none;border:none;color:var(--yellow);cursor:pointer;padding:0;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+.afo-f{font-size:.78em;color:var(--muted);margin-top:6px;animation:fade .4s}
+.afo-inline{margin-top:8px;padding:6px 10px;border-left:3px solid var(--yellow);font-style:italic;color:#fff;background:rgba(255,209,102,.07);border-radius:0 10px 10px 0}
+.lg-steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.lg-steps i{color:var(--dim);font-style:normal}
+.lg-step{font:inherit;font-size:.8em;cursor:pointer;border-radius:999px;padding:.4em .9em;border:1px solid rgba(25,211,197,.4);background:rgba(0,0,0,.25);color:var(--white);font-weight:600;transition:.25s}
+.lg-step b{display:inline-flex;width:1.5em;height:1.5em;border-radius:50%;align-items:center;justify-content:center;background:rgba(25,211,197,.2);margin-right:.45em;font-size:.85em}
+.lg-step.on{background:var(--turq);color:#02262b;border-color:var(--turq);box-shadow:0 0 18px rgba(25,211,197,.45)}
+.lg-step.on b{background:#02262b;color:var(--turq)}
+.lg-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px;align-items:start}
+.lg-tools{margin-bottom:8px;gap:8px}.lg-tools .btn{font-size:.72em;padding:.35em .8em}
+.lg-lad{height:clamp(170px,23vh,230px)}
+.lg-side{display:grid;grid-template-rows:clamp(190px,30vh,280px) auto;gap:10px}
+.lg-svgbox{padding:6px;display:flex;align-items:center}
+.lg-txt{min-height:0}
+.lg-stepn{font-size:.62em;letter-spacing:.16em;color:var(--turq);font-weight:800}
+@media (max-width:900px){.lg-grid{grid-template-columns:1fr}.lg-lad{height:220px}}
+</style>
+<style>/* ================= SISTEMA VISUAL (kit claro) ================= */
+:root{--bg:#f4f8fb;--bg2:#ffffff;--white:#0b2a3a;--muted:#4f6b78;--dim:#8aa3ad;--turq:#0a8f86;--turq2:#0a5266;--petro:#0a5266;
+  --red:#d64550;--green:#1b9a62;--yellow:#b7791f;--cP:#c4570f;--cF:#0a8f86;--cV:#4457c9;--navy:#0b2a3a;--line:#d6e6ee;--panel:#eef6fa}
+html,body{background:#e9f1f5;color:var(--navy)}
+.slide{background:linear-gradient(180deg,#ffffff,#f6fafc 60%,#eef5f8)!important;padding-top:clamp(12px,1.6vw,26px)!important}
+.slide::before{opacity:.0!important}
+h1,h2{color:var(--navy)} h2 .grad,h1.grad,.grad{background:none!important;-webkit-text-fill-color:initial;color:var(--petro)!important}
+.kicker{color:var(--petro)} .kicker .pill{background:var(--petro);color:#fff;border-color:var(--petro)}
+.lead{color:var(--muted)}
+.card{background:var(--panel)!important;border:1px solid var(--line)!important;box-shadow:0 1px 0 rgba(10,82,102,.04);backdrop-filter:none}
+.card.red{background:#fdf0f1!important;border-color:#f1c4c8!important} .card.green{background:#ecf8f3!important;border-color:#bfe6d3!important} .card.yellow{background:#fdf6e7!important;border-color:#efd9a7!important}
+.card h3,h3{color:var(--petro)}
+.big-quote{color:var(--navy)} .big-quote b{color:var(--petro)}
+.btn{color:var(--navy);border-color:#9fc9d3;background:#fff} .btn:hover{background:#e3f1f5} .btn.on,.btn.ghost.on{background:var(--petro)!important;color:#fff!important;border-color:var(--petro)!important}
+.btn.ghost{background:#fff}
+.quiz .opt{background:#fff;color:var(--navy);border-color:#c9dde5} .quiz .opt:hover{border-color:var(--turq)}
+.quiz .opt.ok{background:#e4f6ee;border-color:var(--green)} .quiz .opt.bad{background:#fdecee;border-color:var(--red)}
+.reveal-box{background:#e6f4f4;border-left-color:var(--turq);color:var(--navy)}
+.ctrl{background:#fff;border-color:var(--line)} .ctrl .sec{color:var(--petro)}
+.sl output{color:var(--petro)}
+.exp-card{background:#fff;border-color:var(--line)}
+table.tb th{color:var(--petro)} table.tb td,table.tb th{border-color:var(--line)} table.tb td b{color:var(--petro)}
+.ro{background:#fff;border-color:var(--line)} .ro .l{color:var(--muted)} .ro .v{color:var(--navy)} .ro .u{color:var(--dim)}
+.mn{background:#fff;border-color:var(--line)} .mn .k{color:var(--petro)}
+.vitals span{background:#fff;border-color:#c9dde5;color:var(--navy)} .vitals span.bad{border-color:var(--red);color:var(--red)}
+.hotlist li{background:#fff;border-color:var(--line)} .hotlist li.on,.hotlist li:hover{background:#e3f1f5;border-color:var(--turq)} .hotlist li b.n{background:var(--petro);color:#fff}
+.lg-step{background:#fff;color:var(--navy);border-color:#9fc9d3} .lg-step b{background:#e3f1f5;color:var(--petro)} .lg-step.on{background:var(--petro);color:#fff;border-color:var(--petro)} .lg-step.on b{background:#fff;color:var(--petro)}
+.afo{background:linear-gradient(90deg,#fdf6e7,transparent)} .afo-q{color:var(--navy)} .afo-inline{color:var(--navy);background:#fdf6e7}
+.tag{border-width:1px} .t-ev{background:#e4f6ee;color:#147a4d;border-color:#9fd8bd} .t-int{background:#e9edfb;color:#3346b0;border-color:#b9c3f0} .t-sim{background:#fdf0e6;color:#a9480c;border-color:#f2c39e} .t-peg{background:#fdf6e7;color:#8a5b10;border-color:#efd9a7} .t-dan{background:#fdecee;color:#b4303b;border-color:#f1c4c8}
+ul.clean li::before{box-shadow:none;background:var(--turq)}
+.formula{background:#fff;color:var(--petro);border-color:#9fc9d3}
+.ref li{color:var(--muted)} .ref li b{color:var(--navy)} .ref a{color:var(--petro)}
+input[type=range]{background:linear-gradient(90deg,#b9dbe3,var(--petro))} input[type=range]::-webkit-slider-thumb{border-color:var(--petro);box-shadow:none}
+.case-head .ico{filter:none}
+/* superfícies escuras: monitor, portal, nav, notas */
+.monitor,.wave-box,.portal,#nav,#notes,#index{--white:#f2fbfc;--muted:#9cc3c9;--dim:#5f8d95;--turq:#19d3c5;--turq2:#7ff5ea;--cP:#ff9f5a;--cF:#19d3c5;--cV:#8fa8ff;--yellow:#ffd166;--red:#ff5d6c;--green:#3ee08f;--petro:#7ff5ea;color:#f2fbfc}
+.monitor{background:#06161c!important;border:1px solid #1d3a44!important;border-radius:14px}
+.wave-box{background:#06161c;border-color:#1d3a44} .wave-box .btn{background:transparent;color:#f2fbfc;border-color:#2d5a66}
+.portal h3{color:#7ff5ea} .portal .btn{background:transparent;color:#fff;border-color:#2d6a76} .portal .btn.on{background:#19d3c5!important;color:#02262b!important}
+#nav{background:#0a3442;border-top-color:#0a5266}
+/* moldura do kit */
+.kit-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--navy);padding-bottom:6px;margin-bottom:14px}
+.kit-head .k1{font-size:.62em;letter-spacing:.22em;color:var(--muted)} .kit-head .k1 b{color:var(--navy)}
+.kit-head .k2{font-size:.66em;letter-spacing:.12em;color:var(--petro);font-weight:800;text-transform:uppercase}
+.kit-head .kpg{font-size:1.5em;font-weight:800;color:var(--navy);font-family:'JetBrains Mono',monospace;line-height:1}
+.kit-foot{display:flex;justify-content:space-between;border-top:1px solid #9fb8c2;margin-top:18px;padding-top:6px;font-size:.6em;letter-spacing:.14em;color:var(--muted)}
+.kit-foot b{color:var(--navy)}
+.kit-nc{display:flex;gap:14px;align-items:center;border:2px solid var(--petro);border-radius:14px;background:#fff;padding:10px 16px;margin-top:14px}
+.kit-nc .i{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--petro);border:2px solid var(--petro);font-size:1.1em}
+.kit-nc .t{font-weight:900;color:var(--petro);letter-spacing:.06em;font-size:.8em;white-space:nowrap;padding-right:14px;border-right:2px solid #c9dde5}
+.kit-nc .d{font-size:.86em}
+.kit-seq{margin-top:14px} .kit-seq h4{font-size:1.05em;font-weight:800;color:var(--navy);margin-bottom:6px}
+.kit-seq .line{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;text-align:center;padding-top:16px}
+.kit-seq .line::before{content:"";position:absolute;left:6%;right:6%;top:6px;height:3px;background:linear-gradient(90deg,var(--petro),var(--turq))}
+.kit-seq .n{position:relative;font-size:.8em} .kit-seq .n::before{content:"";position:absolute;left:50%;top:-16px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--turq);box-shadow:0 0 0 4px #fff}
+.kit-seq .n b{display:block;color:var(--navy)} .kit-seq .n span{color:var(--muted);font-size:.9em}
+.kit-ideia{display:flex;align-items:center;gap:18px;background:linear-gradient(90deg,#0a3f55,#0a5266);color:#fff;border-radius:14px;padding:12px 20px;margin-top:14px}
+.kit-ideia .t{font-size:1.15em;font-weight:900;white-space:nowrap;padding-right:18px;border-right:2px solid rgba(255,255,255,.5)}
+.kit-ideia .d{font-weight:700;font-size:.98em}
+.kit-tri{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:end}
+@media (max-width:900px){.kit-tri{grid-template-columns:1fr}.kit-ideia{flex-direction:column;align-items:flex-start}.kit-ideia .t{border-right:none;padding-right:0}.kit-nc{flex-wrap:wrap}.kit-nc .t{border-right:none}}
+.kit-pills{display:flex;gap:10px;margin-top:18px} .kit-pills span{background:var(--petro);color:#fff;font-weight:800;border-radius:12px;padding:.35em 1.2em;letter-spacing:.06em}
+.kit-badge{display:inline-block;border:2px solid var(--petro);color:var(--petro);font-weight:900;letter-spacing:.16em;border-radius:999px;padding:.25em 1em;font-size:.75em}
+
+.cover-mon{position:absolute!important;right:4%;top:12%;width:44%;height:66%;padding:8px 8px 30px}
+#coverCanvas{position:static!important;width:100%!important;height:100%!important;opacity:1!important;top:auto!important;right:auto!important}
+.wrap.cover{max-width:48%!important;margin:0!important}
+@media (max-width:900px){.cover-mon{position:relative!important;right:auto;top:auto;width:100%;height:240px;margin-bottom:12px}.wrap.cover{max-width:100%!important}}
+h2 .acc{color:var(--petro)}
+</style>
+</head>
+<body>
+<div id="deck">
+<!-- 1 CAPA -->
+<section class="slide" data-title="Capa" data-notes="Módulo 0: o alicerce. Antes de equação, complacência e resistência, o aluno precisa saber o que está olhando na tela e o que acontece dentro do ventilador. Deixe o monitor do fundo correr enquanto a turma chega.">
+  <div class="cover-mon monitor"><canvas id="coverCanvas"></canvas><div class="xs" style="position:absolute;left:14px;bottom:8px;color:#9cc3c9">VCV · Paw 0–40 cmH₂O · fluxo ±90 L/min · volume 0–1000 mL · tela simulada</div></div>
+  <div class="wrap cover">
+    <div class="logo"><svg viewBox="0 0 48 48" fill="none"><path d="M24 6v14" stroke="#19d3c5" stroke-width="3" stroke-linecap="round"/><path d="M24 20c-3 0-5 3-8 3-6 0-9 6-9 12 0 4 2 7 6 7 6 0 11-5 11-13" stroke="#7ff5ea" stroke-width="3" stroke-linecap="round"/><path d="M24 20c3 0 5 3 8 3 6 0 9 6 9 12 0 4-2 7-6 7-6 0-11-5-11-13" stroke="#19d3c5" stroke-width="3" stroke-linecap="round"/></svg>ATLAS VM · IQI</div>
+    <div style="margin-top:1.2em"><span class="kit-badge">KIT VISUAL INTERATIVO</span></div><div class="kicker" style="margin-top:.8em"><span class="pill">Módulo 0</span> O básico do básico</div>
+    <h1 class="grad" style="max-width:15ch">Curvas, válvulas e a janela do tempo</h1>
+    <p class="lead" style="margin-top:.6em">O que acontece dentro do ventilador a cada respiração, como isso vira curva na tela e por que o tempo inspiratório pertence ao ventilador, mas o expiratório pertence ao paciente.</p>
+    <div style="margin-top:1.6em"><div style="font-weight:700">Dr. André Rossanno</div><div class="muted small">Instituto de Qualidade Intensiva (IQI)</div></div>
+    <div class="kit-pills"><span>VCV</span><span>PCV</span><span>PSV</span></div><p class="small" style="margin-top:10px;letter-spacing:.2em;color:var(--petro);font-weight:800">PRESSÃO · FLUXO · VOLUME · PACIENTE</p><p class="xs muted" style="margin-top:1.4em">← → ou deslize para navegar · <b>N</b> notas do apresentador · <b>I</b> índice</p>
+  </div>
+</section>
+
+<!-- 2 FILOSOFIA -->
+<section class="slide" data-title="Antes de ajustar, aprenda a olhar" data-notes="Abertura filosófica. Leia devagar. A ideia central do módulo: ventilar é uma conversa com tempo para cada um. O ventilador fala na inspiração; o pulmão responde na expiração.">
+  <div class="portal" data-af="25"></div>
+  <div class="wrap" style="min-height:100%;display:flex;flex-direction:column;justify-content:center">
+    <div class="kicker">Filosofia de abertura</div>
+    <p class="big-quote">Ventilar é uma <b>conversa</b>. O ventilador fala na inspiração; o pulmão responde na expiração. <b>Quem fala demais não escuta.</b></p>
+    <div class="grid g3" style="margin-top:2em">
+      <div class="card"><h3>Antes do botão, a porta</h3><p class="small muted">Antes de mexer em qualquer botão, saiba qual válvula você está abrindo e qual está fechando.</p></div>
+      <div class="card"><h3>A curva é um depoimento</h3><p class="small muted">Cada traço na tela é o pulmão contando, no tempo, o que fizeram com ele.</p></div>
+      <div class="card"><h3>O tempo não se negocia</h3><p class="small muted">Não se apressa um pulmão. Ele esvazia no próprio relógio, e o relógio é dele.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 VENTILADOR POR DENTRO -->
+<section class="slide" data-title="O ventilador por dentro: válvulas e circuito" data-notes="Narre o ciclo em câmera lenta. FASE 1: a válvula inspiratória abre, a expiratória fica fechada, e o gás vai pelo ramo inspiratório até o pulmão. FASE 2 (pausa): a válvula inspiratória fecha e a expiratória ainda não abriu; o ar fica preso dentro do pulmão e a pressão cai do pico para o platô. FASE 3: a válvula expiratória abre e o pulmão esvazia sozinho pelo ramo expiratório; a válvula não abre por completo, porque segura a PEEP. Tempo inspiratório = da abertura da válvula inspiratória até a abertura da expiratória (inclui a pausa). Tempo expiratório = da abertura da expiratória até a próxima abertura da inspiratória. Nuance: muitos aparelhos mantêm um pequeno fluxo de base no circuito durante a expiração; aqui ele foi omitido para simplificar. Aforismos extras (para falar, não projetar): “A inspiração abre a entrada e guarda a saída: o ar encontra seu caminho.” · “Três atos governam o ciclo: entrada aberta, silêncio fechado, saída livre.” · “A expiração começa quando a válvula de saída recebe a palavra.”.">
+  <div class="wrap">
+    <div class="kicker"><span class="pill">Por dentro da máquina</span> Válvula inspiratória · válvula expiratória · circuito</div>
+    <h2>Uma respiração, três estados das válvulas</h2>
+    <div class="row" style="margin-bottom:8px">
+      <div class="tabs" id="vMode"></div>
+      <button class="btn" id="vPlay">⏸ Pausar</button>
+      <div class="tabs" id="vSpeed"></div>
+      <div class="tabs" id="vStep"></div>
+    </div>
+    <div class="grid g21">
+      <div class="monitor" style="padding:6px"><svg id="ventSvg" viewBox="0 0 1000 360" style="width:100%;display:block"></svg></div>
+      <div class="card phasebox" id="vTxt"></div>
+    </div>
+    <div class="monitor" style="margin-top:10px;padding:8px">
+      <canvas class="wv" id="vWave" style="height:min(32vh,280px);border:none"></canvas>
+      <div id="vBar" style="position:relative;height:46px;margin:6px 8px 0 34px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 TI E TE DEFINIDOS -->
+<section class="slide" data-title="Tempo inspiratório e tempo expiratório" data-notes="Fixe as definições operacionais pelas válvulas. Ti termina quando a válvula expiratória abre, não quando o fluxo para. Por isso a pausa faz parte do Ti. Em VCV: Ti = Vt ÷ fluxo + pausa. Em PCV o Ti é programado diretamente.">
+  <div class="wrap">
+    <div class="kicker">Definições pelas válvulas</div>
+    <h2>Onde começa e onde termina cada tempo</h2>
+    <div class="grid g2">
+      <div class="card" style="border-color:rgba(255,159,90,.6)"><h3 style="color:var(--cP)">Tempo inspiratório (Ti)</h3>
+        <p class="small">Da <b>abertura da válvula inspiratória</b> até a <b>abertura da válvula expiratória</b>.</p>
+        <ul class="clean small"><li><b>Fluxo inspiratório:</b> válvula inspiratória aberta, expiratória fechada.</li><li><b>Pausa:</b> as duas fechadas. O ar fica preso. A pausa <b>é parte do Ti</b>.</li></ul>
+        <div class="formula" style="font-size:1em">VCV: Ti = Vt ÷ fluxo + pausa</div><br><div class="formula" style="font-size:1em">PCV: Ti programado</div></div>
+      <div class="card" style="border-color:rgba(143,168,255,.6)"><h3 style="color:var(--cV)">Tempo expiratório (Te)</h3>
+        <p class="small">Da <b>abertura da válvula expiratória</b> até a <b>próxima abertura da inspiratória</b>.</p>
+        <ul class="clean small"><li>O ventilador <b>não empurra o ar para fora</b>: o pulmão esvazia sozinho, pelo recolhimento elástico.</li><li>A válvula expiratória segura a <b>PEEP</b>: o pulmão não esvazia até zero.</li></ul>
+        <div class="formula" style="font-size:1em">Te = (60 ÷ FR) − Ti</div></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="card yellow"><span class="tag t-peg">Pegadinha</span><p class="small">"O Ti acabou quando o fluxo parou." <b>Errado.</b> Na pausa o fluxo é zero, mas a válvula expiratória ainda está fechada: continua sendo inspiração.</p></div>
+      <div class="card"><div class="quiz" data-q="valv"></div></div>
+    </div>
+    <div class="afo" data-af="02"></div>
+  </div>
+</section>
+
+<!-- 5 CURVA DE PRESSÃO VCV x PCV -->
+<section class="slide" data-title="Curva de pressão: VCV × PCV" data-notes="VCV: a pressão é RESULTADO. Ela sobe em rampa, porque o fluxo constante vai enchendo o balão, faz um pico e cai para o platô na pausa. PCV: a pressão é ORDEM. Ela fica quadrada, retangular, porque o ventilador a mantém fixa durante todo o Ti. Aforismos extras (para falar, não projetar): “Na PCV, a pressão dá a ordem; o volume responde conforme o pulmão.”.">
+  <div class="wrap">
+    <div class="kicker">Curva 1 · <span style="color:var(--cP)">Pressão × tempo</span></div>
+    <h2>Mesma pessoa, mesmo pulmão: duas curvas de pressão</h2>
+    <div class="grid g2">
+      <div class="card"><h3>VCV · a pressão é <span style="color:var(--yellow)">resultado</span></h3><canvas class="wv" id="pV" style="height:210px"></canvas>
+        <ul class="clean small" style="margin-top:8px"><li>Salto inicial e <b>rampa</b> (o balão enchendo).</li><li><b>Pico</b> no fim do fluxo; <b>platô</b> na pausa.</li><li>Se o pulmão piora, <b>a pressão muda</b>.</li></ul></div>
+      <div class="card"><h3>PCV · a pressão é <span style="color:var(--green)">ordem</span></h3><canvas class="wv" id="pP" style="height:210px"></canvas>
+        <ul class="clean small" style="margin-top:8px"><li>Sobe de uma vez e fica <b>quadrada</b> durante todo o Ti.</li><li>Pico = valor programado.</li><li>Se o pulmão piora, <b>a pressão não muda</b>. Outra curva vai contar.</li></ul></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px"><div><div class="afo" data-af="05" style="margin-top:0"></div></div><div class="card"><div class="quiz" data-q="qp"></div></div></div>
+  </div>
+</section>
+
+<!-- 5B TORNEIRA E BALDE -->
+<section class="slide" data-title="Fluxo e volume: a torneira e o balde" data-notes="Antes das curvas de fluxo e volume, a imagem concreta. Fluxo é a TORNEIRA (a velocidade com que o ar entra); volume é o BALDE (quanto já entrou); a expiração é o RALO, que esvazia sozinho. VCV: torneira aberta sempre igual, o balde sobe em ritmo constante (reta). PCV: torneira começa bem aberta e vai fechando, o balde sobe rápido e depois devagar (curva). Pausa: torneira e ralo fechados, o nível fica parado. Ar aprisionado: o ralo ainda está escorrendo quando a próxima enchida começa, e sobra água no fundo. Só depois da imagem, mostre as curvas. Aforismos extras para usar oralmente: 'O volume é a memória que o fluxo escreve ao longo do tempo' e 'A velocidade do rio não basta; o tempo também determina quanta água passou'.">
+  <div class="wrap">
+    <div class="kicker"><span class="pill">Imagem concreta</span> Antes das curvas de fluxo e volume</div>
+    <h2>Fluxo é a <span style="color:var(--cF)">torneira</span>. Volume é o <span style="color:var(--cV)">balde</span>.</h2>
+    <div class="row" style="margin-bottom:8px"><div class="tabs" id="tbMode"></div><button class="btn" id="tbPlay">⏸ Pausar</button></div>
+    <div class="grid g21" style="align-items:start">
+      <div class="monitor" style="padding:6px"><svg id="tbSvg" viewBox="0 0 1000 360" style="width:100%;display:block"></svg></div>
+      <div class="card phasebox" id="tbTxt"></div>
+    </div>
+    <div class="grid g21" style="margin-top:10px;align-items:start">
+      <div class="monitor" style="padding:6px"><canvas class="wv" id="tbWave" style="height:clamp(170px,24vh,240px);border:none"></canvas></div>
+      <div class="card green"><span class="tag t-int">Mnemônico</span><h3>Torneira · balde · ralo</h3><ul class="clean small"><li><b style="color:var(--cF)">Torneira</b> = fluxo: <b>a velocidade</b> com que o ar entra.</li><li><b style="color:var(--cV)">Balde</b> = volume: <b>quanto</b> ar já entrou.</li><li><b>Ralo</b> = expiração: o balde esvazia sozinho.</li><li>Torneira mais aberta <b>ou</b> aberta por mais tempo = balde mais cheio.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 CURVA DE FLUXO VCV x PCV -->
+<section class="slide" data-title="Curva de fluxo: VCV × PCV" data-notes="VCV: o fluxo é ORDEM, quadrado e constante. PCV: o fluxo é RESULTADO; começa alto e desacelera, porque a diferença entre a pressão do ventilador e a do alvéolo vai diminuindo. Nos dois, a expiração é igual: passiva, negativa, decaindo até zero. Aforismos extras (para falar, não projetar): “Abaixo do zero, o fluxo expiratório também desenha a quantidade de ar devolvida.” · “Quando o fluxo expiratório não termina, a próxima inspiração pode encontrar ar aprisionado.”.">
+  <div class="wrap">
+    <div class="kicker">Curva 2 · <span style="color:var(--cF)">Fluxo × tempo</span></div>
+    <h2>O fluxo: quadrado em um, desacelerado no outro</h2>
+    <div class="grid g2">
+      <div class="card"><h3>VCV · o fluxo é <span style="color:var(--green)">ordem</span></h3><canvas class="wv" id="fV" style="height:210px"></canvas>
+        <ul class="clean small" style="margin-top:8px"><li>Inspiração <b>quadrada</b>: 60 L/min do início ao fim.</li><li>Zero na pausa (ar parado).</li><li>Expiração passiva, abaixo de zero.</li></ul></div>
+      <div class="card"><h3>PCV · o fluxo é <span style="color:var(--yellow)">resultado</span></h3><canvas class="wv" id="fP" style="height:210px"></canvas>
+        <ul class="clean small" style="margin-top:8px"><li>Começa alto e <b>desacelera</b>.</li><li>Chega a zero quando o alvéolo "alcança" a pressão do ventilador.</li><li>Expiração idêntica à do VCV.</li></ul></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="card green"><span class="tag t-int">Regra de ouro</span><p class="small">Acima de zero = ar <b>entrando</b>. Abaixo de zero = ar <b>saindo</b>. A expiração não depende do modo: é <b>sempre do paciente</b>.</p></div>
+      <div class="card"><div class="quiz" data-q="qf"></div></div>
+    </div>
+    <div class="card" style="margin-top:12px;border-color:rgba(25,211,197,.5)"><h3>Na torneira e no balde</h3><p class="small">Acima do zero, a <b>torneira enche</b> o balde. Abaixo do zero, o <b>ralo esvazia</b>. Se ainda está escorrendo quando a próxima enchida começa, <b>sobrou ar</b> no balde.</p></div>
+  </div>
+</section>
+
+<!-- 7 CURVA DE VOLUME VCV x PCV -->
+<section class="slide" data-title="Curva de volume: VCV × PCV" data-notes="O volume é a soma acumulada do fluxo (a área sob a curva de fluxo). VCV: o fluxo é constante, então o volume sobe em linha reta e fica parado na pausa. PCV: o fluxo desacelera, então o volume sobe rápido no início e vai se achatando. Nos dois, ele desce na expiração e deve voltar à linha de base. Aforismos extras (para falar, não projetar): “O volume é a memória que o fluxo escreve ao longo do tempo.” · “A velocidade do rio não basta; o tempo também determina quanta água passou.”.">
+  <div class="wrap">
+    <div class="kicker">Curva 3 · <span style="color:var(--cV)">Volume × tempo</span></div>
+    <h2>O volume: a memória do fluxo</h2>
+    <div class="grid g2">
+      <div class="card"><h3>VCV · sobe em <b>linha reta</b></h3><canvas class="wv" id="vV" style="height:210px"></canvas>
+        <ul class="clean small" style="margin-top:8px"><li>Fluxo constante → volume cresce sempre no mesmo ritmo.</li><li>Fica parado no topo durante a pausa: Vt.</li><li>O Vt é <b>garantido</b>.</li></ul></div>
+      <div class="card"><h3>PCV · sobe em <b>curva</b></h3><canvas class="wv" id="vP" style="height:210px"></canvas>
+        <ul class="clean small" style="margin-top:8px"><li>Fluxo alto no início → volume sobe rápido e depois se achata.</li><li>O Vt é <b>resposta do pulmão</b>, não garantia.</li><li>Pulmão pior → Vt menor.</li></ul></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="card yellow"><span class="tag t-peg">Pegadinha</span><p class="small">A curva de volume desceu, mas não voltou à linha de base? Saiu menos do que entrou: <b>vazamento</b> ou <b>ar que não teve tempo de sair</b>.</p></div>
+      <div class="card"><div class="quiz" data-q="qv"></div></div>
+    </div>
+    <div class="card" style="margin-top:12px;border-color:rgba(143,168,255,.5)"><h3>No balde</h3><p class="small">O volume é <b>quanto o balde encheu</b>. Torneira mais aberta, <b>ou</b> aberta por mais tempo, enche mais. É por isso que o volume é a área pintada embaixo da curva de fluxo.</p></div>
+  </div>
+</section>
+
+<!-- 8 O QUADRADO É O CHEFE -->
+<section class="slide" data-title="O quadrado é o chefe" data-notes="Síntese visual: as três curvas dos dois modos lado a lado. A curva quadrada revela quem foi programado. Tudo que não é quadrado é o pulmão respondendo. Aforismos extras (para falar, não projetar): “Quando a mecânica muda, a mesma ordem ventilatória pode produzir outra resposta.”.">
+  <div class="wrap">
+    <div class="kicker"><span class="pill">Mnemônico</span> Síntese dos dois modos</div>
+    <h2>"O <span class="grad">quadrado</span> é o chefe."</h2>
+    <div class="grid g2">
+      <div class="card"><h3>VCV · o fluxo é quadrado</h3><canvas class="wv" id="sV" style="height:min(44vh,360px)"></canvas></div>
+      <div class="card"><h3>PCV · a pressão é quadrada</h3><canvas class="wv" id="sP" style="height:min(44vh,360px)"></canvas></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="card green"><span class="tag t-int">Memorize</span><p class="small">A curva <b>quadrada</b> mostra o que você programou. Tudo o que <b>não é quadrado</b> é o pulmão respondendo.</p></div>
+      <div class="card"><table class="tb"><tr><th></th><th>VCV</th><th>PCV</th></tr><tr><td style="color:var(--cP)">Pressão</td><td>rampa + platô</td><td><b>quadrada</b></td></tr><tr><td style="color:var(--cF)">Fluxo</td><td><b>quadrado</b></td><td>desacelerado</td></tr><tr><td style="color:var(--cV)">Volume</td><td>reta</td><td>curva</td></tr></table></div>
+      <div class="card"><p class="big-quote" style="font-size:1.1em">O quadrado é a <b>sua ordem</b>. A curva é o <b>pulmão obedecendo</b>, ou protestando.</p></div>
+    </div>
+    <div class="afo" data-af="07"></div>
+  </div>
+</section>
+
+<!-- 9 JANELA DE TEMPO: CONCEITO -->
+<section class="slide" data-title="A janela de tempo" data-notes="Conceito central do módulo. A janela é o tempo total de cada ciclo: 60 ÷ FR. O ventilador divide essa janela em Ti e Te. O Ti é do ventilador: você programa, ele empurra. O Te é do paciente: o esvaziamento é passivo e depende da constante de tempo dele (R × C). Na maioria dos aparelhos não se programa o Te diretamente; ele é o que sobra da janela. Para dar mais Te ao paciente há só dois caminhos: aumentar a janela (baixar a FR) ou encurtar o Ti. Aforismos extras (para falar, não projetar): “A frequência divide o minuto em janelas; nenhuma respiração recebe tempo infinito.”.">
+  <div class="portal" data-af="15"></div>
+  <div class="wrap">
+    <div class="kicker"><span class="pill">Aula central</span> Janela de tempo</div>
+    <h2>Cada respiração cabe numa janela: <span class="grad">60 ÷ FR</span></h2>
+    <div class="card" style="margin:6px 0 14px">
+      <div id="jDemo" style="position:relative;height:64px"></div>
+      <p class="xs muted" style="margin-top:6px">Exemplo: FR 20 → janela de 3 s. Ti de 1 s → sobram 2 s de Te.</p>
+    </div>
+    <div class="grid g3">
+      <div class="card" style="border-color:rgba(255,159,90,.6)"><h3 style="color:var(--cP)">Ti · do ventilador</h3><p class="small">Você programa. A válvula inspiratória abre, o ventilador empurra. É <b>ação</b>: acontece no tempo que você manda.</p></div>
+      <div class="card" style="border-color:rgba(143,168,255,.6)"><h3 style="color:var(--cV)">Te · do paciente</h3><p class="small">O ventilador só abre a porta. O pulmão esvazia <b>sozinho</b>, no ritmo da sua constante de tempo (τ = R × C). É <b>direito</b>: precisa do tempo que o pulmão exige.</p></div>
+      <div class="card green"><h3>A regra da janela</h3><p class="small">Mexer no <b>Ti</b> não muda a janela: só tira tempo do Te.<br>Para dar <b>mais Te</b> sem roubar Ti, é preciso <b>aumentar a janela</b>: baixar a FR.</p></div>
+    </div>
+    <p class="big-quote" style="font-size:1.25em;margin-top:16px">Inspirar é <b>ato do ventilador</b>. Expirar é <b>direito do paciente</b>.</p>
+    <div class="afo" data-af="15"></div>
+  </div>
+</section>
+
+<!-- 10 SIMULADOR DA JANELA -->
+<section class="slide" data-title="Simulador da janela de tempo" data-notes="Deixe os alunos mexerem. Três controles ligados entre si: (1) Ti: a janela fica igual e o Te encolhe; (2) Te: o Ti fica igual, a janela cresce e a FR cai; (3) FR: o Ti fica igual e o Te muda. Troque o paciente para DPOC e mostre o ar aprisionado com Te curto (fluxo expiratório que não volta a zero, PEEP total subindo). Mostre o preço de baixar a FR: o volume-minuto cai.">
+  <div class="wrap">
+    <div class="kicker"><span class="pill">Simulador</span> PCV · as curvas respondem em tempo real</div>
+    <div class="grid g21">
+      <div>
+        <div class="monitor"><canvas id="jCanvas" style="height:min(40vh,350px)"></canvas></div>
+        <div class="card" style="margin-top:8px;padding:10px 12px">
+          <div class="row" style="justify-content:space-between"><b class="small">A janela deste ciclo</b><span class="mono small" id="jWinTxt"></span></div>
+          <div id="jBar" style="position:relative;height:54px;margin-top:6px"></div>
+        </div>
+        <div class="readouts" id="jRO" style="margin-top:8px"></div>
+      </div>
+      <div>
+        <div class="ctrl">
+          <div class="sec" style="margin-top:0">Paciente</div><div class="tabs" id="jPat"></div>
+          <div class="sec">Controles ligados</div>
+          <div class="sl"><span style="color:var(--cP)">Ti (ventilador)</span><input type="range" id="jTi" min="0.4" max="3" step="0.05"><output id="jTio"></output></div>
+          <div class="sl"><span style="color:var(--cV)">Te (paciente)</span><input type="range" id="jTe" min="0.3" max="8" step="0.05"><output id="jTeo"></output></div>
+          <div class="sl"><span>FR (janela)</span><input type="range" id="jFR" min="6" max="40" step="0.5"><output id="jFRo"></output></div>
+          <div class="reveal-box small" id="jMsg" style="min-height:5.5em"></div>
+        </div>
+        <div class="ctrl" style="margin-top:10px"><div class="sec" style="margin-top:0">Experimentos · preveja antes</div><div id="jExp"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 CASO 1 -->
+<section class="slide" data-title="Caso 1 · O DPOC que não termina de expirar" data-notes="O erro clássico é aumentar o Ti ou a FR achando que vai 'ventilar melhor'. O paciente precisa de mais janela para expirar. Discuta o preço: o volume-minuto cai, e uma hipercapnia permissiva com pH aceitável costuma ser preferível ao aprisionamento (interpretação clínica, tema da Aula 2). Aforismos extras (para falar, não projetar): “Aumentar a frequência pode roubar expiração e transformar ar não eliminado em hiperinsuflação.”.">
+  <div class="wrap">
+    <div class="kicker"><span class="pill">Caso 1</span> UTI, 02h40</div>
+    <div class="case-head"><div class="ico">🫁</div><div>
+      <h2>O paciente chegou… e não termina de expirar</h2>
+      <p>Homem, 71 anos, DPOC grave, intubado por acidose respiratória. PCV: pressão 12 acima de PEEP 5, <b>Ti 1,2 s</b>, <b>FR 24</b>.</p>
+      <div class="vitals"><span>janela 2,5 s</span><span class="bad">Te 1,3 s</span><span class="bad">fluxo expiratório não zera</span><span class="bad">PA 92/54</span></div>
+    </div></div>
+    <div class="grid g2" style="margin-top:10px">
+      <div class="card"><div class="quiz" data-q="c1a"></div></div>
+      <div class="card"><div class="quiz" data-q="c1b"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 CASO 2 -->
+<section class="slide" data-title="Caso 2 · Te curto é sempre perigoso?" data-notes="Contraponto ao caso 1. Na SDRA, τ é curto (C baixa), e o pulmão esvazia rápido. Um Te de 1,2 s pode ser suficiente. A janela certa depende do relógio de cada pulmão. Aforismos extras (para falar, não projetar): “No modo controlado, o ventilador marca o Ti; a mecânica pulmonar determina quanto esvaziamento exige.”.">
+  <div class="wrap">
+    <div class="kicker"><span class="pill">Caso 2 · comparativo</span> O mesmo Te, outro pulmão</div>
+    <h2>SDRA com FR 30 e Ti 0,8 s: Te de 1,2 s</h2>
+    <p>Mulher, 45 anos, SDRA. Complacência baixa (25), resistência 12. A FR alta foi necessária para controlar a PaCO₂.</p>
+    <div class="grid g2" style="margin-top:10px">
+      <div class="card"><div class="quiz" data-q="c2a"></div></div>
+      <div class="card"><div class="quiz" data-q="c2b"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 CASO 3 -->
+<section class="slide" data-title="Caso 3 · Quem encurtou a janela?" data-notes="O paciente que dispara ciclos extras encurta a janela real. A FR programada é a mínima; a FR real pode ser maior. Em quem tem τ longo, isso rouba o Te. Mais uma prova de que o Te é do paciente: às vezes é ele mesmo quem o encurta.">
+  <div class="wrap">
+    <div class="kicker"><span class="pill">Caso 3</span> A janela que encolheu sozinha</div>
+    <h2>"Programei FR 14, mas o monitor mostra 28"</h2>
+    <p>DPOC em PCV, Ti 1,0 s, FR programada 14 (janela de 4,3 s). Agitado, o paciente passou a <b>disparar</b> o ventilador 28 vezes por minuto.</p>
+    <div class="grid g2" style="margin-top:10px">
+      <div class="card"><div class="quiz" data-q="c3a"></div></div>
+      <div class="card"><div class="quiz" data-q="c3b"></div></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- B1 PULMÃO POR DENTRO -->
+<section class="slide" data-title="Dentro do pulmão: PIP, P1 e platô" data-notes="Use os 6 passos como uma história (botões numerados). 1 Fluxo: as moléculas entram em trânsito; o cano fica 'colorido', mais quente na boca e mais frio no alvéolo, porque a pressão cai ao longo do caminho (atrito). 2 PIP: o máximo na boca, no fim do fluxo. 3 P1: o fluxo para e o atrito some de uma vez. 4 Acomodação: o alvéolo rápido passa ar para o lento (seta de pendelluft) e os tecidos relaxam. 5 Platô: tudo com a mesma cor, sem trânsito; a pressão da boca é a pressão do alvéolo. 6 Expiração. A escada à direita mostra para onde vai cada cmH₂O. Modelo de dois compartimentos (didático); a viscoelasticidade tecidual não foi modelada, só citada. Feche o slide com a frase ★ do platô (passo 5).">
+  <div class="wrap">
+    <div class="kicker"><span class="pill">Fisiologia</span> As moléculas, o atrito e a acomodação</div>
+    <h2 style="margin-bottom:.3em">Dentro do pulmão: do <span style="color:var(--cP)">pico</span> ao <span style="color:var(--cV)">platô</span></h2>
+    <div class="lg-steps" id="lgSteps"></div>
+    <div class="row lg-tools"><button class="btn" id="lgPlay">⏸ Pausar</button><div class="tabs" id="lgAir"></div><div class="tabs" id="lgLung"></div><div class="sl" style="grid-template-columns:3.6em minmax(120px,1fr) 4.8em;flex:1;min-width:240px;margin:0"><span>tempo</span><input type="range" id="lgT" min="0" max="1000" value="0"><output id="lgTo"></output></div></div>
+    <div class="lg-grid">
+      <div class="monitor lg-svgbox"><svg id="lgSvg" viewBox="0 30 1000 345" style="width:100%;display:block"></svg></div>
+      <div class="card lg-txt" id="lgTxt"></div>
+      <div class="monitor" style="padding:6px"><canvas class="wv" id="lgCanvas" style="height:clamp(170px,23vh,230px);border:none"></canvas></div>
+      <div class="monitor lg-lad" style="padding:6px"><canvas id="lgLadder" style="width:100%;height:100%;display:block"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- B2 NOMES -->
+<section class="slide" data-title="PIP, pico, P1, platô: os nomes certos" data-notes="Glossário rápido e as pegadinhas mais comuns. Enfatize: PIP e pressão de pico são a mesma coisa. Não confundir PIP (pico inspiratório) com PEEPi (PEEP intrínseca). Aforismos extras (para falar, não projetar): “O pico paga dois pedágios: resistência ao movimento e distensão elástica.” · “Do pico até P1, o atrito cede; de P1 ao platô, o sistema continua se acomodando.”.">
+  <div class="wrap">
+    <div class="kicker">Vocabulário</div>
+    <h2>Quatro nomes, uma história de 1 segundo</h2>
+    <div class="grid g4">
+      <div class="card" style="border-color:rgba(255,159,90,.6)"><h3 style="color:var(--cP)">PIP = pico</h3><p class="small"><i>Peak Inspiratory Pressure</i>. A pressão máxima <b>na boca/circuito</b>, no fim do fluxo. Inclui o atrito do cano.</p></div>
+      <div class="card"><h3>P1</h3><p class="small">A pressão <b>no instante em que o fluxo para</b>. O atrito (R·V̇) sumiu de uma vez.</p></div>
+      <div class="card" style="border-color:rgba(143,168,255,.6)"><h3 style="color:var(--cV)">Platô (P2)</h3><p class="small">A pressão <b>depois da acomodação</b>, no fim da pausa. É a melhor estimativa da pressão alveolar.</p></div>
+      <div class="card" style="border-color:rgba(25,211,197,.6)"><h3 style="color:var(--turq)">PEEP</h3><p class="small">A pressão que fica no fim da expiração. A base de onde tudo sobe.</p></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="card yellow"><span class="tag t-peg">Pegadinha 1</span><p class="small"><b>PIP ≠ PEEPi.</b> PIP é o pico inspiratório; PEEPi é a PEEP intrínseca (auto-PEEP). Siglas parecidas, conceitos opostos no ciclo.</p></div>
+      <div class="card yellow"><span class="tag t-peg">Pegadinha 2</span><p class="small"><b>Pausa curta demais</b> pode não dar tempo para a acomodação: o valor lido fica entre P1 e o platô. Leia quando a curva de pressão ficar <b>plana</b>.</p></div>
+      <div class="card"><div class="quiz" data-q="nm"></div></div>
+    </div>
+    <p class="big-quote" style="font-size:1.25em;margin-top:14px">O pico é o <b>esforço de passar</b>. O platô é o <b>preço de ficar</b>.</p>
+    <div class="afo" data-af="19"></div>
+  </div>
+</section>
+
+<!-- B3 DISPARO x CICLAGEM -->
+<section class="slide" data-title="Disparo × ciclagem" data-notes="Ligue com o slide das válvulas. Disparo = o que faz a válvula inspiratória ABRIR. Ciclagem = o que faz a inspiração TERMINAR (válvula inspiratória fecha e a expiratória abre). Na curva em PSV: D marca o disparo pelo paciente (pequena queda de pressão e início do fluxo); C marca a ciclagem, quando o fluxo cai até o percentual programado do pico. As faixas de sensibilidade são valores usuais de prática (interpretação clínica) e variam entre aparelhos.">
+  <div class="wrap">
+    <div class="kicker"><span class="pill">As duas portas do ciclo</span> Quem abre e quem fecha</div>
+    <h2><span style="color:var(--green)">Disparo</span> abre a porta. <span style="color:var(--red)">Ciclagem</span> fecha a porta.</h2>
+    <div class="grid g21">
+      <div class="card"><div class="wh small muted" style="margin-bottom:6px">PSV · paciente normal · D = disparo · C = ciclagem</div><canvas class="wv" id="dcWave" style="height:min(36vh,300px)"></canvas></div>
+      <div>
+        <div class="card green"><h3>Disparo: o que INICIA a inspiração</h3><ul class="clean small"><li><b>Tempo</b> (máquina): chegou a hora pela FR programada.</li><li><b>Pressão</b> (paciente): o esforço baixa a pressão do circuito além do limiar.</li><li><b>Fluxo</b> (paciente): o esforço gera fluxo inspiratório acima do limiar.</li></ul></div>
+        <div class="card red" style="margin-top:10px"><h3>Ciclagem: o que TERMINA a inspiração</h3><ul class="clean small"><li><b>Tempo</b>: PCV (Ti programado), VCV com pausa.</li><li><b>Volume</b>: VCV (entregou o Vt).</li><li><b>Fluxo</b>: PSV (o fluxo caiu até o % do pico, comum 25%).</li></ul></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px"><table class="tb"><tr><th>Modo</th><th>Disparo</th><th>Ciclagem</th><th>Nas válvulas</th></tr>
+      <tr><td><b>VCV</b></td><td>tempo ou paciente</td><td>volume (± pausa = tempo)</td><td rowspan="3" class="small">Disparo = <b>abre</b> a válvula inspiratória.<br>Ciclagem = <b>fecha</b> a inspiratória e <b>abre</b> a expiratória.</td></tr>
+      <tr><td><b>PCV</b></td><td>tempo ou paciente</td><td>tempo</td></tr>
+      <tr><td><b>PSV</b></td><td>só o paciente</td><td>fluxo (% do pico)</td></tr></table></div>
+    <div class="afo" data-af="20"></div>
+  </div>
+</section>
+
+<!-- B4 FALHA DE DISPARO -->
+<section class="slide" data-title="Quando não dispara" data-notes="Esforço ineficaz: o paciente contrai o diafragma, mas o ventilador não percebe. Na curva: durante a expiração, uma pequena queda da pressão e uma 'corcova' no fluxo expiratório, que sobe em direção ao zero sem virar respiração. A principal causa é o auto-PEEP: antes de gerar fluxo inspiratório, o músculo precisa vencer a pressão do ar aprisionado. Ligação direta com a janela de tempo. Valores e condutas detalhados na Aula 2.">
+  <div class="wrap">
+    <div class="kicker"><span class="pill">Falha de disparo</span> Esforço ineficaz</div>
+    <h2>O paciente pediu, e o ventilador não ouviu</h2>
+    <div class="row" id="ftTabs" style="margin-bottom:8px"></div>
+    <div class="grid g21">
+      <div class="card"><canvas class="wv" id="ftWave" style="height:min(40vh,330px)"></canvas><p class="xs muted" style="margin-top:6px" id="ftNote"></p></div>
+      <div>
+        <div class="card red"><h3>Principais causas</h3><ul class="clean small">
+          <li><b>Auto-PEEP</b> (DPOC, asma): o músculo precisa vencer o ar aprisionado antes de gerar fluxo. É a causa número 1.</li>
+          <li><b>Sensibilidade pouco sensível</b>: limiar de pressão ou de fluxo difícil de alcançar.</li>
+          <li><b>Drive baixo</b>: sedação excessiva, excesso de suporte.</li>
+          <li><b>Fraqueza muscular</b>: fraqueza adquirida na UTI, disfunção diafragmática.</li></ul></div>
+        <div class="card yellow" style="margin-top:10px"><span class="tag t-peg">O contrário: autodisparo</span><p class="small">O ventilador dispara <b>sem</b> esforço do paciente: vazamento, água no circuito, oscilação cardíaca transmitida, sensibilidade excessiva.</p></div>
+      </div>
+    </div>
+    <div class="afo" data-af="21"></div>
+  </div>
+</section>
+
+<!-- B5 FALHA DE CICLAGEM -->
+<section class="slide" data-title="Quando não cicla na hora" data-notes="Em PSV, a ciclagem é por fluxo. Ciclagem tardia: o fluxo não cai até o limiar (vazamento: o ventilador continua 'enchendo' o furo; DPOC: τ longo, fluxo cai devagar); a inspiração só termina pelo tempo máximo de segurança, e o paciente pode expirar contra o ventilador (pico de pressão no fim). Ciclagem precoce: τ curto (SDRA) ou % de ciclagem alto; o ventilador fecha a porta enquanto o paciente ainda puxa, e pode vir um duplo disparo. Em VCV e PCV, que ciclam por volume ou tempo, o equivalente é o Ti programado mais longo ou mais curto que o tempo neural do paciente. Aforismos extras (para falar, não projetar): “O duplo disparo pode transformar um esforço prolongado em duas insuflações quase consecutivas.”.">
+  <div class="wrap">
+    <div class="kicker"><span class="pill">Falha de ciclagem</span> Tarde demais · cedo demais</div>
+    <h2>A porta que não fecha, e a que fecha cedo</h2>
+    <div class="row" id="fcTabs" style="margin-bottom:8px"></div>
+    <div class="grid g21">
+      <div class="card"><canvas class="wv" id="fcWave" style="height:min(40vh,330px)"></canvas><p class="xs muted" style="margin-top:6px" id="fcNote"></p></div>
+      <div>
+        <div class="card"><h3 style="color:var(--yellow)">Ciclagem tardia</h3><ul class="clean small"><li><b>Vazamento</b> (cuff, fístula, VNI): o fluxo nunca cai até o limiar.</li><li><b>DPOC</b>: τ longo, o fluxo cai devagar.</li><li><b>% de ciclagem baixo</b> demais.</li></ul><p class="xs muted">Sinal: Ti longo, fluxo em "platô" e, às vezes, um pico de pressão no fim, quando o paciente expira contra o ventilador.</p></div>
+        <div class="card" style="margin-top:10px"><h3 style="color:var(--cV)">Ciclagem precoce</h3><ul class="clean small"><li><b>SDRA</b>: τ curto, o fluxo cai rápido.</li><li><b>% de ciclagem alto</b> ou suporte baixo.</li></ul><p class="xs muted">Sinal: Ti curto e o paciente ainda puxando, o que pode gerar <b>duplo disparo</b> (dois ciclos colados).</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- B6 LEIA A CURVA -->
+<section class="slide" data-title="Leia a curva: disparo e ciclagem" data-notes="Recuperação ativa. As curvas aparecem depois da resposta.">
+  <div class="wrap">
+    <div class="kicker"><span class="pill">Recuperação ativa</span> Olhe, decida, confira</div>
+    <h2>O que a curva está dizendo?</h2>
+    <div class="grid g3">
+      <div class="card"><div class="quiz" data-q="dc1"></div></div>
+      <div class="card"><div class="quiz" data-q="dc2"></div></div>
+      <div class="card"><div class="quiz" data-q="dc3"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 MNEMÔNICOS -->
+<section class="slide" data-title="Para nunca mais esquecer" data-notes="Peça que expliquem cada mnemônico antes de revelar.">
+  <div class="wrap">
+    <div class="kicker">Arsenal de memória</div>
+    <h2>Frases que cabem no bolso do jaleco</h2>
+    <div class="grid g3" id="mnBox"></div>
+  </div>
+</section>
+
+<!-- 15 SÍNTESE -->
+<section class="slide" data-title="Síntese filosófica" data-notes="Feche com a frase principal e conecte com a Aula 1: agora a turma sabe o que está olhando; em seguida, vamos medir. Aforismos extras (para falar, não projetar): “A tela mede sinais; o paciente vive as consequências.” · “Um ajuste elegante pode se tornar inadequado quando o pulmão muda.”.">
+  <div class="wrap" style="min-height:100%;display:flex;flex-direction:column;justify-content:center">
+    <div class="kicker">Síntese</div>
+    <p class="big-quote">O ventilador decide <b>quando empurrar</b>. Só o paciente decide <b>quanto tempo precisa para devolver</b>.</p>
+    <div class="grid g4" style="margin-top:1.6em">
+      <div class="card"><p class="small"><b>Toda pressa na inspiração</b> é cobrada na expiração.</p></div>
+      <div class="card"><p class="small"><b>O que o tempo não deixa sair</b> fica, e o que fica pesa.</p></div>
+      <div class="card"><p class="small"><b>A janela é o tempo;</b> quem a divide é você.</p></div>
+      <div class="card"><p class="small"><b>O quadrado é a sua ordem;</b> a curva é o pulmão respondendo.</p></div>
+    </div>
+    <div class="afo" data-af="25" style="margin-top:14px"></div>
+    <p class="xs muted" style="margin-top:1.4em">Próximo passo: Aula 1. Equação do movimento, complacência, resistência e os 8 pontos de leitura.</p>
+  </div>
+</section>
+
+<!-- 16 REFERÊNCIAS -->
+<section class="slide" data-title="Referências" data-notes="">
+  <div class="wrap">
+    <div class="kicker">Referências</div><h2>Fontes</h2>
+    <ol class="ref">
+      <li><b>Chatburn RL.</b> How to interpret ventilator waveforms using the taxonomy for modes of mechanical ventilation. <i>Respir Care</i>. 2026. doi:10.1177/19433654251395626</li>
+      <li><b>Mireles-Cabodevila E, Siuba MT, Chatburn RL.</b> A taxonomy for patient-ventilator interactions and a method to read ventilator waveforms. <i>Respir Care</i>. 2022;67(1):129-148. doi:10.4187/respcare.09316</li>
+      <li><b>Chatburn RL.</b> <i>Fundamentals of Mechanical Ventilation</i>. Cleveland Heights: Mandu Press; 2003.</li>
+      <li><b>Barbas CSV, Ísola AM, Farias AMC, et al.</b> Recomendações brasileiras de ventilação mecânica 2013. Parte I. <i>Rev Bras Ter Intensiva</i>. 2014;26(2):89-121. doi:10.5935/0103-507X.20140017</li>
+    </ol>
+    <div class="card" style="margin-top:10px"><p class="xs muted"><span class="tag t-sim">Sobre as simulações</span> As curvas e a animação do ventilador são geradas por um modelo didático unicompartimental linear (uma resistência e uma complacência), com paciente passivo. O fluxo de base do circuito e as particularidades de cada fabricante foram omitidos para simplificar. Frases, analogias e mnemônicos são material didático original do ATLAS VM IQI.</p></div>
+  </div>
+</section>
+
+</div>
+<nav id="nav">
+  <button class="nb" id="bPrev" aria-label="Anterior">←</button>
+  <button class="nb" id="bNext" aria-label="Próximo">→</button>
+  <div id="prog"><i></i></div>
+  <span id="cnt">1 / 1</span>
+  <button class="nb" id="bIdx" title="Índice (I)">☰</button>
+  <button class="nb" id="bNotes" title="Notas (N)">✎</button>
+  <button class="nb" id="bFs" title="Tela cheia">⛶</button>
+  <span id="brand">ATLAS VM · IQI · Módulo 0 · Dr. André Rossanno</span>
+</nav>
+<div id="notes"><h4>Notas do apresentador</h4><div id="notesTxt"></div></div>
+<div id="index"><h2 style="text-align:center;margin-bottom:16px">Índice</h2><ol id="idxList"></ol></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fmt=(x,d=0)=>(x==null||!isFinite(x))?'—':x.toFixed(d).replace('.',',');
+
+/* ================= SISTEMA VISUAL: moldura de cada página ================= */
+const KIT={
+'Antes de ajustar, aprenda a olhar':{b:'Abertura · a tela não é enfeite',nc:'Número alto não é diagnóstico. A mesma pressão pode vir do tubo ou do pulmão.',seq:[['Olhe','a tela inteira'],['Pergunte','que pulmão gerou isso?'],['Decida','só depois']],id:'O ventilador mostra números; você precisa enxergar o pulmão por trás deles.'},
+'O ventilador por dentro: válvulas e circuito':{b:'Bloco 1 · o ventilador por dentro',nc:'O fim do fluxo não é o fim da inspiração: na pausa, as duas válvulas estão fechadas.',seq:[['Válv. insp. abre','o ar entra'],['Pausa','as duas fechadas'],['Válv. exp. abre','o pulmão esvazia'],['Novo ciclo','insp. abre de novo']],id:'Ti vai da abertura da válvula inspiratória até a abertura da expiratória. O resto é Te.'},
+'Tempo inspiratório e tempo expiratório':{b:'Bloco 1 · o ventilador por dentro',nc:'Na maioria dos ventiladores, o Te não é programado: ele é o que sobra da janela.',seq:[['Janela','60 ÷ FR'],['Ti','programado'],['Te','o que sobra'],['Basta?','Te ≥ 3τ']],id:'Ti = válvula inspiratória aberta + pausa. Te = válvula expiratória aberta.'},
+'Curva de pressão: VCV × PCV':{b:'Bloco 2 · as três curvas',nc:'Pressão quadrada não basta para dizer "PCV": a PSV também é quadrada. Veja quem dispara e quem termina.',seq:[['Forma','rampa ou quadrada?'],['Quem manda','ventilador ou pulmão?'],['O que mudou','pressão ou volume?']],id:'Na rampa, o pulmão escreve a pressão. No quadrado, o ventilador a dita.'},
+'Fluxo e volume: a torneira e o balde':{b:'Bloco 2 · as três curvas',nc:'Fluxo não é volume: fluxo é velocidade (L/min); volume é quantidade (mL).',seq:[['Torneira','fluxo'],['Balde','volume'],['Ralo','expiração'],['Sobrou?','ar aprisionado']],id:'Fluxo é a torneira, volume é o balde, a expiração é o ralo.'},
+'Curva de fluxo: VCV × PCV':{b:'Bloco 2 · as três curvas',nc:'Fluxo abaixo do zero não é defeito: é ar saindo.',seq:[['Acima do zero','entra'],['No zero','parado'],['Abaixo do zero','sai'],['Voltou ao zero?','antes do próximo']],id:'A expiração é do paciente: o fluxo negativo precisa tocar o zero antes do próximo ciclo.'},
+'Curva de volume: VCV × PCV':{b:'Bloco 2 · as três curvas',nc:'Volume que não volta à base nem sempre é aprisionamento: pode ser vazamento.',seq:[['Sobe','entra ar'],['Topo','Vt'],['Desce','sai ar'],['Base','voltou?']],id:'O volume é quanto o balde encheu: em reta no VCV, em curva no PCV.'},
+'O quadrado é o chefe':{b:'Bloco 2 · as três curvas',nc:'Não procure o modo só pelo nome na tela: veja qual curva é quadrada.',seq:[['Qual é quadrada?','pressão ou fluxo'],['Essa é a ordem','o que você programou'],['As outras','resposta do pulmão']],id:'A curva quadrada é a sua ordem; o resto é o pulmão respondendo.'},
+'A janela de tempo':{b:'Bloco 3 · a janela de tempo',nc:'Aumentar o Ti não aumenta a janela: só tira tempo do Te.',seq:[['FR','quantos ciclos'],['Janela','60 ÷ FR'],['Ti','do ventilador'],['Te','do paciente']],id:'Ti é do ventilador. Te é do paciente. A janela é 60 ÷ FR.'},
+'Simulador da janela de tempo':{b:'Bloco 3 · a janela de tempo',nc:'Mais Te custa volume-minuto: baixar a FR é uma troca, não um ajuste grátis.',seq:[['Mexa no Ti','janela igual'],['Mexa no Te','janela muda'],['Te ÷ τ','≥ 3?'],['Vol. minuto','o preço']],id:'Para dar Te ao paciente: aumente a janela (↓ FR) ou encurte o Ti.'},
+'Caso 1 · O DPOC que não termina de expirar':{b:'Bloco 3 · casos',nc:'Aumentar a FR para "lavar o CO₂" no paciente aprisionado piora o aprisionamento.',seq:[['Fluxo exp.','zera?'],['Te ÷ τ','tempo basta?'],['Ajuste','↓ FR · ↓ Ti'],['Reavalie','PA e PEEP total']],id:'Fluxo que não zera é pulmão pedindo mais tempo.'},
+'Caso 2 · Te curto é sempre perigoso?':{b:'Bloco 3 · casos',nc:'Te curto não é sempre perigoso: depende do τ daquele pulmão.',seq:[['τ','R × C'],['3τ','cabe no Te?'],['Fluxo','zera?']],id:'A janela certa é a que o relógio daquele pulmão exige.'},
+'Caso 3 · Quem encurtou a janela?':{b:'Bloco 3 · casos',nc:'A FR programada é a mínima: se o paciente dispara mais, a janela real encurta.',seq:[['FR programada','mínima'],['FR real','quantas?'],['Te real','sobrou?'],['Causa','por que dispara?']],id:'Às vezes, quem encurta a janela é o próprio paciente.'},
+'Dentro do pulmão: PIP, P1 e platô':{b:'Bloco 4 · do pico ao platô',nc:'PIP não é PEEPi. E sem pausa inspiratória não existe platô.',seq:[['Fluxo','trânsito'],['PIP','máximo'],['P1','o fluxo parou'],['Platô','pulmão parado']],id:'O pico inclui o atrito do cano; o platô é o pulmão parado.'},
+'PIP, pico, P1, platô: os nomes certos':{b:'Bloco 4 · do pico ao platô',nc:'Pausa curta demais dá um "platô" falso, entre P1 e o platô verdadeiro.',seq:[['PIP','atrito + pulmão'],['P1','sem atrito'],['Platô','acomodado'],['PEEP','a base']],id:'Atrito = PIP − P1 · Acomodação = P1 − platô · Distensão = platô − PEEP.'},
+'Disparo × ciclagem':{b:'Bloco 5 · disparo e ciclagem',nc:'Ser disparado pelo paciente não torna o ciclo espontâneo: quem termina também conta.',seq:[['Quem começa?','disparo'],['Quem conduz?','controle'],['Quem termina?','ciclagem']],id:'O disparo abre a válvula inspiratória; a ciclagem a fecha.'},
+'Quando não dispara':{b:'Bloco 5 · disparo e ciclagem',nc:'O esforço ineficaz não aparece como ciclo: procure a "corcova" no fluxo expiratório.',seq:[['Expiração','olhe aqui'],['Pressão','pequena queda?'],['Fluxo','corcova?'],['Causa','auto-PEEP?']],id:'Antes de disparar, o músculo precisa vencer o ar aprisionado.'},
+'Quando não cicla na hora':{b:'Bloco 5 · disparo e ciclagem',nc:'Ti longo em PSV não é sinal de conforto: pode ser vazamento.',seq:[['Ti real','longo ou curto?'],['Fluxo','caiu ao limiar?'],['Causa','vazamento ou τ'],['Efeito','duplo disparo?']],id:'O vazamento atrasa a ciclagem; o τ curto a adianta.'},
+'Leia a curva: disparo e ciclagem':{b:'Bloco 5 · disparo e ciclagem',nc:'Leia sempre na mesma ordem, mesmo quando a resposta parece óbvia.',seq:[['Modo','quem manda?'],['Pressão','forma'],['Fluxo','zero?'],['Volume','base?'],['Paciente','esforço?']],id:'Leia a curva antes de mexer no botão.'},
+'Para nunca mais esquecer':{b:'Memória',id:'Poucas frases, cada uma amarrada a um mecanismo.'},
+'Síntese filosófica':{b:'Síntese',seq:[['Modo','quem manda'],['Pressão','forma e topo'],['Fluxo','zera?'],['Volume','voltou?'],['Paciente','esforço e clínica']],id:'Modo, pressão, fluxo, volume, paciente: sempre nessa ordem.'},
+'Referências':{b:'Fontes'}};
+(function(){document.querySelectorAll('.slide h2').forEach(h=>{if(h.children.length)return;const t=h.textContent,i=t.indexOf(':');if(i>0&&i<t.length-2)h.innerHTML=t.slice(0,i+1)+'<span class="acc">'+t.slice(i+1)+'</span>';});const slides=[...document.querySelectorAll('.slide')];
+  slides.forEach((s,i)=>{const t=s.dataset.title;if(t==='Capa')return;const k=KIT[t]||{};const w=s.querySelector('.wrap');if(!w)return;
+    w.insertAdjacentHTML('afterbegin',`<div class="kit-head"><div><div class="k1">SISTEMA VISUAL DA <b>VENTILAÇÃO MECÂNICA</b></div><div class="k2">Módulo 0 · ${k.b||''}</div></div><div class="kpg">${String(i+1).padStart(3,'0')}</div></div>`);
+    let h='';if(k.nc)h+=`<div class="kit-nc"><div class="i">!</div><div class="t">NÃO CONFUNDA</div><div class="d">${k.nc}</div></div>`;
+    if(k.seq)h+=`<div class="kit-seq"><h4>Sequência de leitura</h4><div class="line">${k.seq.map(x=>`<div class="n"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div></div>`;
+    if(k.id)h+=`<div class="kit-ideia"><div class="t">Ideia-chave</div><div class="d">${k.id}</div></div>`;
+    h+=`<div class="kit-foot"><span><b>ATLAS VM · IQI</b> · Dr. André Rossanno | material educativo · telas simuladas</span><span>PRESSÃO · FLUXO · VOLUME · PACIENTE</span></div>`;
+    w.insertAdjacentHTML('beforeend',h);});
+})();
+
+/* =================== ENGINE: equação do movimento, 1 compartimento =================== */
+class Engine{
+  constructor(p){this.p=Object.assign({mode:'VCV',vt:500,flow:60,fr:16,peep:5,pause:0.3,pinsp:10,ti:1.0,ps:10,effort:6,cycle:25,C:50,R:10},p||{});this.reset();}
+  reset(){this.V=0;this.t=0;this.phase=this.p.mode==='PSV'?'wait':'insp';this.bsV=0;this.cur=this.blank();this.m=this.blank();this.qpk=0;this.tI0=0;this.last={paw:this.p.peep,q:0,vd:0,palv:this.p.peep};}
+  blank(){return{ppk:0,ppl:null,vt:null,peepTot:null,ti:null,plModel:false};}
+  set(o){Object.assign(this.p,o);}
+  step(dt){
+    const p=this.p, CL=p.C/1000, R=p.R, Tt=60/p.fr;
+    let q=0,paw=p.peep,ph='e';
+    const palv0=p.peep+this.V/CL;
+    if(p.mode==='VCV'){
+      const Q=p.flow/60; let tf=(p.vt/1000)/Q, ti=tf+p.pause; const tiMax=0.9*Tt;
+      if(ti>tiMax){ti=tiMax; tf=Math.min(tf,ti);}
+      if(this.t<tf){q=Q;paw=palv0+R*q;ph='i';}
+      else if(this.t<ti){q=0;paw=palv0;ph='p';}
+      else{q=-(this.V/CL)/R;paw=p.peep;}
+      if(this.t<ti && this.t+dt>=ti){this.cur.ppl=p.pause>=0.15?palv0:null;this.cur.vt=(this.V-this.bsV)*1000;this.cur.ti=ti;this.cur.plModel=false;}
+      if(this.t<ti) this.cur.ppk=Math.max(this.cur.ppk,paw);
+    }else if(p.mode==='PCV'){
+      const ti=Math.min(p.ti,0.9*Tt);
+      if(this.t<ti){paw=p.peep+p.pinsp;q=(paw-palv0)/R;ph='i';this.cur.ppk=Math.max(this.cur.ppk,paw);}
+      else{q=-(this.V/CL)/R;paw=p.peep;}
+      if(this.t<ti && this.t+dt>=ti){this.cur.ppl=palv0;this.cur.plModel=true;this.cur.vt=(this.V-this.bsV)*1000;this.cur.ti=ti;}
+    }else{ // PSV
+      const Tm=Math.min(1.0,0.45*Tt);
+      const pm=this.t<Tm?p.effort*Math.sin(Math.PI*this.t/Tm):0;
+      if(this.phase==='wait'){paw=p.peep;q=(pm-this.V/CL)/R;
+        if(q*60>2){this.phase='insp';this.qpk=0;this.tI0=this.t;}
+        else if(this.t>Tm){this.phase='exp';}
+      }
+      if(this.phase==='insp'){ph='i';paw=p.peep+p.ps;q=(p.ps+pm-this.V/CL)/R;this.qpk=Math.max(this.qpk,q);this.cur.ppk=Math.max(this.cur.ppk,paw);
+        if((this.t-this.tI0>0.15&&q<this.qpk*p.cycle/100)||this.t>0.9*Tt){this.phase='exp';this.cur.vt=(this.V-this.bsV)*1000;this.cur.ti=this.t-this.tI0;this.cur.ppl=palv0;this.cur.plModel=true;}
+      }else if(this.phase==='exp'){paw=p.peep;q=(pm-this.V/CL)/R;}
+    }
+    this.V+=q*dt; if(this.V<-0.3)this.V=-0.3;
+    const palv=p.peep+this.V/CL;
+    this.last={paw,q:q*60,vd:(this.V-this.bsV)*1000,palv,ph,V:this.V};
+    this.t+=dt;
+    if(this.t>=Tt){
+      this.cur.peepTot=palv; this.m=this.cur; this.cur=this.blank();
+      this.bsV=this.V; this.t-=Tt; this.phase=(p.mode==='PSV')?'wait':'insp';
+    }
+    return this.last;
+  }
+  derived(){
+    const p=this.p,Tt=60/p.fr; let ti;
+    if(p.mode==='VCV') ti=Math.min((p.vt/1000)/(p.flow/60)+p.pause,0.9*Tt); else if(p.mode==='PCV') ti=Math.min(p.ti,0.9*Tt); else ti=this.m.ti;
+    const te=ti!=null?Tt-ti:null, tau=p.R*p.C/1000;
+    return{Tt,ti,te,tau,ie:(ti&&te)?te/ti:null};
+  }
+}
+
+/* =================== MONITOR (varredura como um ventilador) =================== */
+const LANES={P:{lab:'Paw',u:'cmH₂O',col:'#ff9f5a',key:'paw',ranges:[30,40,60,80,100],min0:true},
+  F:{lab:'Fluxo',u:'L/min',col:'#19d3c5',key:'q',ranges:[60,90,120,180,240],sym:true},
+  V:{lab:'Volume',u:'mL',col:'#8fa8ff',key:'vd',ranges:[400,600,900,1200,1800],min0:true}};
+class Monitor{
+  constructor(canvas,engine,opt){this.c=canvas;this.e=engine;this.o=Object.assign({lanes:['P','F','V'],win:10,grid:true,faint:false,lines:true},opt||{});this.simT=0;this.resize();
+    window.addEventListener('resize',()=>this.resize());}
+  resize(){const r=this.c.getBoundingClientRect();if(!r.width)return;const d=window.devicePixelRatio||1;this.c.width=r.width*d;this.c.height=r.height*d;this.W=r.width;this.H=r.height;this.d=d;
+    this.N=Math.max(100,Math.floor(this.W));this.buf={};this.o.lanes.forEach(k=>this.buf[k]=new Float32Array(this.N).fill(NaN));this.col=0;}
+  clear(){if(this.buf)this.o.lanes.forEach(k=>this.buf[k].fill(NaN));}
+  tick(rdt){if(!this.N){this.resize();if(!this.N)return;}
+    const dt=0.002;let n=Math.min(60,Math.ceil(rdt/dt));
+    for(let i=0;i<n;i++){const s=this.e.step(dt);this.simT+=dt;const col=Math.floor(((this.simT%this.o.win)/this.o.win)*this.N);
+      if(col!==this.col){ // preencher colunas puladas
+        let c=(this.col+1)%this.N; let guard=0; while(c!==col&&guard<20){this.o.lanes.forEach(k=>this.buf[k][c]=s[LANES[k].key]);c=(c+1)%this.N;guard++;}
+      }
+      this.col=col; this.o.lanes.forEach(k=>this.buf[k][col]=s[LANES[k].key]);}
+    this.draw();}
+  draw(){const g=this.c.getContext('2d'),d=this.d,W=this.W,H=this.H,L=this.o.lanes.length,lh=H/L,pad=this.o.faint?0:34;
+    g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+    const gap=Math.max(8,Math.floor(this.N*0.025));
+    this.o.lanes.forEach((k,i)=>{const ln=LANES[k],b=this.buf[k];let mx=0;for(let j=0;j<b.length;j++){const v=b[j];if(v===v)mx=Math.max(mx,Math.abs(v));}
+      let R=ln.ranges.find(r=>r>=mx*1.08)||ln.ranges[ln.ranges.length-1];
+      const y0=i*lh+6,y1=(i+1)*lh-6;
+      const lo=ln.sym?-R:(k==='P'?0:0), hi=R;
+      const Y=v=>y1-(v-lo)/(hi-lo)*(y1-y0);
+      const X=j=>pad+(j/this.N)*(W-pad-4);
+      if(this.o.grid){g.strokeStyle='rgba(25,211,197,.10)';g.lineWidth=1;g.beginPath();
+        for(let s=0;s<=4;s++){const yy=y0+s*(y1-y0)/4;g.moveTo(pad,yy);g.lineTo(W,yy);}g.stroke();
+        if(ln.sym){g.strokeStyle='rgba(255,255,255,.25)';g.beginPath();g.moveTo(pad,Y(0));g.lineTo(W,Y(0));g.stroke();}
+        g.fillStyle=ln.col;g.font='600 11px Inter,sans-serif';g.fillText(ln.lab,pad+4,y0+12);
+        g.fillStyle='rgba(156,195,201,.75)';g.font='10px JetBrains Mono,monospace';
+        g.fillText(String(hi),2,y0+10);g.fillText(String(lo),2,y1);g.fillText(ln.u,pad+4+g.measureText(ln.lab).width+28,y0+12);
+        if(k==='P'&&this.o.lines){const pe=this.e.p.peep;g.setLineDash([4,4]);g.strokeStyle='rgba(25,211,197,.45)';g.beginPath();g.moveTo(pad,Y(pe));g.lineTo(W,Y(pe));g.stroke();
+          if(hi>=30){g.strokeStyle='rgba(255,93,108,.45)';g.beginPath();g.moveTo(pad,Y(30));g.lineTo(W,Y(30));g.stroke();g.fillStyle='rgba(255,93,108,.7)';g.fillText('30',W-20,Y(30)-3);}
+          g.setLineDash([]);}
+      }
+      g.strokeStyle=ln.col;g.lineWidth=this.o.faint?2:2.2;g.shadowColor=ln.col;g.shadowBlur=this.o.faint?0:6;g.beginPath();let pen=false;
+      for(let j=0;j<this.N;j++){const dj=(j-this.col+this.N)%this.N; const v=b[j];
+        if(v!==v||(dj>0&&dj<=gap)){pen=false;continue;}
+        const x=X(j),y=Math.max(y0-4,Math.min(y1+4,Y(v)));
+        if(!pen){g.moveTo(x,y);pen=true;}else g.lineTo(x,y);}
+      g.stroke();g.shadowBlur=0;
+      if(!this.o.faint){const v=b[this.col];if(v===v){g.fillStyle='#fff';g.beginPath();g.arc(X(this.col),Y(v),2.6,0,7);g.fill();}}
+    });}
+}
+
+/* =================== LOOP GLOBAL =================== */
+const loops=[]; // {slide, fn}
+let lastT=performance.now(), running=true;
+function frame(t){const dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
+  const act=$('.slide.active');
+  loops.forEach(L=>{if(L.slide===act&&(!L.pausable||running))L.fn(dt);});
+  requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+
+/* =================== WAVE: curvas de ventilador reproduzíveis =================== */
+const BASEP={mode:'VCV',vt:500,flow:60,fr:15,peep:5,pause:0.3,pinsp:10,ti:1.0,ps:10,effort:6,cycle:25,C:50,R:10};
+function simulate(pp,steady){
+  const p=Object.assign({},BASEP,pp);const e=new Engine(p),dt=0.002,Tt=60/p.fr;
+  if(steady){let n=0,prev=e.t,g=0;while(n<15&&g<3e6){e.step(dt);if(e.t<prev)n++;prev=e.t;g++;}}
+  const S={t:[],paw:[],q:[],vd:[],ph:[],palv:[],V:[]};let prev=e.t,i=0,t=0,g=0;
+  while(g<2e6){const s=e.step(dt);t+=dt;g++;const wrap=e.t<prev;
+    if(i%4===0||wrap){S.t.push(t);S.paw.push(s.paw);S.q.push(s.q);S.vd.push(s.vd);S.ph.push(s.ph);S.palv.push(s.palv);S.V.push(s.V);}
+    i++;if(wrap)break;prev=e.t;}
+  let tf=null,ti=null;
+  if(p.mode==='VCV'){tf=(p.vt/1000)/(p.flow/60);ti=Math.min(tf+p.pause,0.9*Tt);tf=Math.min(tf,ti);}else if(p.mode==='PCV'){ti=Math.min(p.ti,0.9*Tt);}
+  let ipk=0,imin=0;S.paw.forEach((v,j)=>{if(v>S.paw[ipk])ipk=j;});S.q.forEach((v,j)=>{if(v<S.q[imin])imin=j;});
+  return{p,Tt,S,m:Object.assign({},e.m),tf,ti,ipk,imin,tau:p.R*p.C/1000};
+}
+function idxAt(sim,t){const S=sim.S;let lo=0,hi=S.t.length-1;t=Math.max(S.t[0],Math.min(S.t[hi],t));while(hi-lo>1){const m=(lo+hi)>>1;if(S.t[m]<t)lo=m;else hi=m;}return hi;}
+function wlbl(g,txt,x,y,col,align){g.font='700 11px Inter,sans-serif';const w=g.measureText(txt).width;let xx=align==='right'?x-w:x;xx=Math.max(2,Math.min(xx,g.canvas.width/(devicePixelRatio||1)-w-4));
+  g.fillStyle='rgba(1,13,16,.82)';g.fillRect(xx-3,y-11,w+6,15);g.fillStyle=col;g.fillText(txt,xx,y);}
+function wdot(g,x,y,col,r){g.fillStyle=col;g.beginPath();g.arc(x,y,r||4,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=1.2;g.stroke();}
+const WAVES=[];
+class Wave{
+  constructor(c,cfg){this.c=c;this.cfg=Object.assign({lanes:['P','F','V'],cycles:2,ann:true},cfg);this.slide=c.closest('.slide');this.k=1;this.hl=null;this.cur=null;this.compute();WAVES.push(this);}
+  compute(){const cfg=this.cfg;this.sets=cfg.sets.map(s=>Object.assign({},s,{sim:simulate(s.p||{},s.steady!=null?s.steady:cfg.steady)}));this.T=this.sets[0].sim.Tt*cfg.cycles;}
+  update(sets,play){if(sets)this.cfg.sets=sets;this.compute();play?this.play():this.draw(1);}
+  play(){cancelAnimationFrame(this.raf);const t0=performance.now(),D=this.cfg.dur||1800;const run=t=>{const k=Math.min(1,(t-t0)/D);this.draw(k);if(k<1)this.raf=requestAnimationFrame(run);};this.raf=requestAnimationFrame(run);}
+  draw(k){if(k==null)k=this.k;this.k=k;const c=this.c,r=c.getBoundingClientRect();if(!r.width||!r.height)return;const d=devicePixelRatio||1;
+    if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);}
+    const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);const W=r.width,H=r.height;g.clearRect(0,0,W,H);
+    const cfg=this.cfg,lanes=cfg.lanes,L=lanes.length,top=cfg.phaseLabels?16:4,bot=15,padL=34,padR=8,lh=(H-top-bot)/L,T=this.T;
+    const X=t=>padL+t/T*(W-padL-padR);const prim=this.sets[0],ps=prim.sim;
+    const rng={};lanes.forEach(kk=>{const key=LANES[kk].key;let mx=0;this.sets.forEach(s=>s.sim.S[key].forEach(v=>{if(Math.abs(v)>mx)mx=Math.abs(v);}));
+      if(kk==='P')rng.P=[0,[20,30,40,50,60,80,100].find(x=>x>=mx*1.28)||120];
+      if(kk==='F'){const R=[30,60,90,120,180,240].find(x=>x>=mx*1.1)||300;rng.F=[-R,R];}
+      if(kk==='V')rng.V=[0,[300,400,600,800,1000,1200,1600].find(x=>x>=mx*1.12)||2000];});
+    const LA=(kk)=>{const i=lanes.indexOf(kk),y0=top+i*lh+5,y1=top+(i+1)*lh-5,[lo,hi]=rng[kk];return{y0,y1,lo,hi,Y:v=>y1-(v-lo)/(hi-lo)*(y1-y0)};};
+    // fases
+    const cyc=Math.ceil(T/ps.Tt-1e-6);
+    for(let n=0;n<cyc;n++){const o=n*ps.Tt,sh=[];
+      if(ps.tf!=null){sh.push([0,ps.tf,'rgba(255,159,90,.08)','fluxo inspiratório']);if(ps.ti>ps.tf+0.01)sh.push([ps.tf,ps.ti,'rgba(255,209,102,.14)','pausa']);sh.push([ps.ti,ps.Tt,'rgba(143,168,255,.05)','expiração']);}
+      else if(ps.ti!=null){sh.push([0,ps.ti,'rgba(255,159,90,.08)','inspiração']);sh.push([ps.ti,ps.Tt,'rgba(143,168,255,.05)','expiração']);}
+      sh.forEach(([a,b,col,lab])=>{const xa=X(o+a),xb=Math.min(X(o+b),W-padR);if(xb<=xa)return;g.fillStyle=col;g.fillRect(xa,top,xb-xa,H-top-bot);if(cfg.phaseLabels&&n===0){g.font='600 10px Inter';let L=lab;if(g.measureText(L).width+8>xb-xa)L=lab.split(' ')[0];if(g.measureText(L).width+6<xb-xa){g.fillStyle='#9cc3c9';g.fillText(L,xa+3,11);}}});}
+    if(cfg.shadePh){const S=ps.S;let a0=null;for(let j=0;j<S.t.length;j++){const on=S.ph[j]==='i';if(on&&a0===null)a0=S.t[j];if((!on||j===S.t.length-1)&&a0!==null){g.fillStyle='rgba(255,159,90,.10)';g.fillRect(X(a0),top,X(S.t[j])-X(a0),H-top-bot);a0=null;}}}
+    // grade
+    lanes.forEach(kk=>{const ln=LANES[kk],A=LA(kk);g.strokeStyle='rgba(25,211,197,.11)';g.lineWidth=1;g.beginPath();
+      const fine=cfg.fine&&kk==='P',step=fine?5:(A.hi-A.lo)/4;for(let v=A.lo;v<=A.hi+1e-6;v+=step){g.moveTo(padL,A.Y(v));g.lineTo(W-padR,A.Y(v));}g.stroke();
+      g.fillStyle='rgba(156,195,201,.85)';g.font='10px JetBrains Mono,monospace';
+      if(fine){for(let v=A.lo;v<=A.hi;v+=10)g.fillText(String(v),3,A.Y(v)+3);}else{g.fillText(String(A.hi),3,A.y0+8);g.fillText(String(A.lo),3,A.y1);}
+      if(ln.sym){g.strokeStyle='rgba(255,255,255,.35)';g.beginPath();g.moveTo(padL,A.Y(0));g.lineTo(W-padR,A.Y(0));g.stroke();g.fillText('0',3,A.Y(0)+3);}
+      g.fillStyle=ln.col;g.font='700 11px Inter';g.textAlign='right';g.fillText(ln.lab+' ('+ln.u+')',W-padR-4,A.y0+11);g.textAlign='left';});
+    g.fillStyle='rgba(156,195,201,.75)';g.font='10px JetBrains Mono';const ts=T>12?4:T>6?2:1;for(let t=0;t<=T+1e-6;t+=ts)g.fillText(t+'s',Math.min(X(t)-4,W-22),H-3);
+    // área sob o fluxo
+    const tEnd=k*T;
+    if(cfg.fillFlow&&lanes.includes('F')&&ps.ti!=null){const A=LA('F'),S=ps.S;g.fillStyle='rgba(25,211,197,.22)';g.beginPath();g.moveTo(X(0),A.Y(0));
+      for(let j=0;j<S.t.length&&S.t[j]<=ps.ti&&S.t[j]<=tEnd;j++)g.lineTo(X(S.t[j]),A.Y(Math.max(0,S.q[j])));g.lineTo(X(Math.min(ps.ti,tEnd)),A.Y(0));g.closePath();g.fill();
+      if(k>=1){const ix=idxAt(ps,(ps.tf||ps.ti)*0.5);wlbl(g,'área = Vt',X(S.t[ix])-24,A.Y(Math.max(8,S.q[ix]*0.4)),'#7ff5ea');}}
+    // curvas
+    for(let si=this.sets.length-1;si>=0;si--){const s=this.sets[si],S=s.sim.S,Tt=s.sim.Tt,isP=si===0;
+      lanes.forEach(kk=>{const ln=LANES[kk],A=LA(kk),arr=S[ln.key];const col=isP?ln.col:(s.col||'rgba(255,255,255,.85)');
+        g.strokeStyle=col;g.lineWidth=isP?2.5:1.9;g.setLineDash(isP?[]:[7,5]);g.shadowColor=col;g.shadowBlur=isP?6:0;g.beginPath();let first=true;
+        for(let n=0;n*Tt<tEnd&&n*Tt<T;n++){for(let j=0;j<arr.length;j++){const t=n*Tt+S.t[j];if(t>tEnd||t>T)break;const x=X(t),y=Math.max(A.y0-3,Math.min(A.y1+3,A.Y(arr[j])));if(first){g.moveTo(x,y);first=false;}else g.lineTo(x,y);}}
+        g.stroke();g.shadowBlur=0;g.setLineDash([]);});}
+    // legenda
+    if(cfg.legendCanvas&&this.sets.some(s=>s.label)){let y=top+14;g.font='700 11px Inter';this.sets.forEach((s,i)=>{if(!s.label)return;const w=g.measureText(s.label).width;const x=W-padR-w-30;
+      g.fillStyle='rgba(1,13,16,.85)';g.fillRect(x-4,y-11,w+34,15);g.strokeStyle=i===0?LANES[lanes[0]].col:(s.col||'#fff');g.lineWidth=2.4;g.setLineDash(i===0?[]:[6,4]);g.beginPath();g.moveTo(x,y-4);g.lineTo(x+20,y-4);g.stroke();g.setLineDash([]);g.fillStyle='#f2fbfc';g.fillText(s.label,x+26,y);y+=16;});}
+    // anotações
+    if(k>=1&&cfg.ann){const s=ps,S=s.S,p=s.p,m=s.m;
+      if(lanes.includes('P')){const A=LA('P');g.setLineDash([4,4]);g.strokeStyle='rgba(25,211,197,.7)';g.lineWidth=1.2;g.beginPath();g.moveTo(padL,A.Y(p.peep));g.lineTo(W-padR,A.Y(p.peep));g.stroke();g.setLineDash([]);
+        wlbl(g,'PEEP '+fmt(p.peep,0),X(s.Tt*0.7),A.Y(p.peep)-5,'#19d3c5');
+        const tp=S.t[s.ipk],pk=S.paw[s.ipk];
+        if(p.mode==='VCV'){wdot(g,X(tp),A.Y(pk),'#ff9f5a');wlbl(g,'Ppico '+fmt(pk,0),X(tp),A.Y(pk)-7,'#ff9f5a','right');
+          if(m.ppl!=null){const pl=m.ppl,xpl=X(s.ti-0.02);wdot(g,xpl,A.Y(pl),'#8fa8ff');wlbl(g,'Pplatô '+fmt(pl,0),xpl-6,A.Y(pl)+16,'#8fa8ff','right');
+            if(cfg.brackets!==false){const bx=X(s.ti)+16,pt=m.peepTot!=null?m.peepTot:p.peep;
+              const br=(y1,y2,col,txt)=>{if(Math.abs(y2-y1)<3)return;g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.moveTo(bx-4,y1);g.lineTo(bx,y1);g.lineTo(bx,y2);g.lineTo(bx-4,y2);g.stroke();wlbl(g,txt,bx+6,(y1+y2)/2+4,col);};
+              br(A.Y(pk),A.Y(pl),'#ff9f5a','resistivo R·V̇ = '+fmt(pk-pl,0));
+              br(A.Y(pl),A.Y(pt),'#8fa8ff','elástico (DP) = '+fmt(pl-pt,0));
+              if(pt-p.peep>0.8)wlbl(g,'auto-PEEP ≈ '+fmt(pt-p.peep,1),bx+6,A.Y(p.peep)+14,'#ffd166');}}
+          else wlbl(g,'sem pausa → sem platô',X(s.ti)+6,A.Y(pk*0.7),'#ffd166');}
+        else if(p.mode==='PCV'){wlbl(g,'Pinsp '+fmt(p.peep+p.pinsp,0)+' (fixa)',X(s.ti*0.3),A.Y(p.peep+p.pinsp)-7,'#ff9f5a');}
+        this.sets.slice(1).forEach(o=>{const pk2=o.sim.S.paw[o.sim.ipk];if(o.sim.p.mode==='VCV'&&Math.abs(pk2-pk)>1.5)wlbl(g,'pico '+fmt(pk2,0),X(o.sim.S.t[o.sim.ipk])+6,A.Y(pk2)+4,o.col||'#fff');});}
+      if(lanes.includes('F')){const A=LA('F');
+        if(p.mode==='VCV'){wlbl(g,'+'+fmt(p.flow,0)+' L/min (entra)',X((s.tf||0.3)*0.1),A.Y(p.flow)-6,'#19d3c5');}
+        const qmin=S.q[s.imin];wlbl(g,'pico expiratório (sai)',X(S.t[s.imin])+6,A.Y(qmin)+4,'#19d3c5');
+        const qe=S.q[S.q.length-1];if(qe<-3){wdot(g,X(s.Tt),A.Y(qe),'#ff5d6c');wlbl(g,'não voltou a zero → ar aprisionado',X(s.Tt)-6,A.Y(qe)+16,'#ff5d6c','right');}
+        if(p.mode==='PCV'){const qi=S.q[idxAt(s,s.ti-0.01)];if(qi>3){wdot(g,X(s.ti),A.Y(qi),'#ffd166');wlbl(g,'fluxo ainda > 0 no fim do Ti (τ longo)',X(s.ti)+6,A.Y(qi)-6,'#ffd166');}
+          else wlbl(g,'fluxo desacelerado → zera antes do fim do Ti',X(0.05),A.Y(rng.F[1]*0.55),'#19d3c5');}}
+      if(lanes.includes('V')){const A=LA('V');let iv=0;S.vd.forEach((v,j)=>{if(v>S.vd[iv])iv=j;});wlbl(g,'Vt '+fmt(S.vd[iv],0)+' mL',X(S.t[iv])+6,A.Y(S.vd[iv])+4,'#8fa8ff');
+        this.sets.slice(1).forEach(o=>{let j2=0;o.sim.S.vd.forEach((v,j)=>{if(v>o.sim.S.vd[j2])j2=j;});if(Math.abs(o.sim.S.vd[j2]-S.vd[iv])>20)wlbl(g,'Vt '+fmt(o.sim.S.vd[j2],0),X(o.sim.S.t[j2])+6,A.Y(o.sim.S.vd[j2])-6,o.col||'#fff');});
+        const ve=S.vd[S.vd.length-1];if(ve>25)wlbl(g,'não voltou à linha de base',X(s.Tt)-6,A.Y(ve)-8,'#ff5d6c','right');}}
+    // hotspots
+    if(cfg.hot&&k>=1){cfg.hot.forEach(h=>{if(!lanes.includes(h.lane))return;const A=LA(h.lane),pt=h.at(ps),x=X(pt.t),y=A.Y(pt.v);const on=String(this.hl)===String(h.n);const isNum=/^[0-9]$/.test(String(h.n));
+      if(on){g.fillStyle='rgba(25,211,197,.25)';g.beginPath();g.arc(x,y,20,0,7);g.fill();}
+      g.fillStyle=on?'#7ff5ea':(isNum?'#19d3c5':'#9cc3c9');g.beginPath();g.arc(x,y,on?12:10,0,7);g.fill();g.fillStyle='#02262b';g.font='800 12px Inter';g.textAlign='center';g.fillText(h.n,x,y+4);g.textAlign='left';});}
+    // cursor
+    if(this.cur!=null){const x=X(this.cur);g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1.5;g.beginPath();g.moveTo(x,top);g.lineTo(x,H-bot);g.stroke();const j=idxAt(ps,this.cur%ps.Tt);
+      lanes.forEach(kk=>{const A=LA(kk);wdot(g,x,A.Y(ps.S[LANES[kk].key][j]),'#fff',5);});}
+  }
+}
+function waveBox(parent,cfg,title){const box=document.createElement('div');box.className='wave-box';
+  box.innerHTML=`<div class="wh"><span>${title||'Como isso aparece no ventilador'}</span><button class="btn ghost" style="font-size:.95em;padding:.2em .7em;letter-spacing:0">▶ repetir</button></div>${cfg.sets.some(x=>x.label)?`<div class="row xs" style="gap:14px;margin-bottom:6px">${cfg.sets.map((x,i)=>x.label?`<span style="display:inline-flex;align-items:center;gap:6px"><i style="display:inline-block;width:22px;border-top:3px ${i?'dashed':'solid'} ${i?(x.col||'#fff'):'#f2fbfc'}"></i>${x.label}</span>`:'').join('')}</div>`:''}<canvas class="wv" style="height:${cfg.h||(cfg.lanes&&cfg.lanes.length===1?170:230)}px"></canvas>${cfg.note?`<p class="xs muted" style="margin-top:6px">${cfg.note}</p>`:''}`;
+  parent.appendChild(box);const W=(cfg.sets&&cfg.sets[0]&&cfg.sets[0].data)?WaveData:Wave;const w=new W(box.querySelector('canvas'),cfg);box.querySelector('button').onclick=()=>w.play();requestAnimationFrame(()=>w.play());return w;}
+const WHITE='rgba(255,255,255,.85)';
+/* ---------- pulmão genérico ---------- */
+function drawLungG(cv,V,pal,q,R,C){const r=cv.getBoundingClientRect();if(!r.width)return;const d=devicePixelRatio||1;if(cv.width!==Math.round(r.width*d)){cv.width=r.width*d;cv.height=r.height*d;}
+  const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);const W=r.width,H=r.height;g.clearRect(0,0,W,H);const cx=W/2,cy=H*0.62;const aw=Math.max(3,22*Math.pow(10/R,0.25));
+  g.fillStyle='rgba(25,211,197,.18)';g.strokeStyle='#19d3c5';g.lineWidth=2;g.fillRect(cx-aw/2,6,aw,cy-48);g.strokeRect(cx-aw/2,6,aw,cy-48);
+  const rad=28+Math.max(0,V)*90;const grd=g.createRadialGradient(cx,cy,4,cx,cy,rad);grd.addColorStop(0,'rgba(127,245,234,.55)');grd.addColorStop(1,'rgba(14,90,104,.25)');
+  g.fillStyle=grd;g.beginPath();g.arc(cx,cy,rad,0,7);g.fill();g.lineWidth=Math.max(2,14*(20/C));g.strokeStyle='rgba(127,245,234,.8)';g.stroke();
+  if(Math.abs(q)>2){const dir=q>0?1:-1;g.fillStyle=q>0?'#19d3c5':'#8fa8ff';const y=cy-62;g.beginPath();g.moveTo(cx,y+dir*16);g.lineTo(cx-11,y-dir*5);g.lineTo(cx+11,y-dir*5);g.fill();
+    g.font='700 11px Inter';g.fillText(q>0?'ar entrando':'ar saindo',cx+16,y+4);}
+  g.fillStyle='#f2fbfc';g.font='600 12px JetBrains Mono';g.textAlign='center';g.fillText('Palv '+fmt(pal,1),cx,cy+4);g.textAlign='left';}
+
+function renderQuiz(el,d,onAns){el.innerHTML=`<div class="q">${d.q}</div><div class="opts">${d.o.map((o,i)=>`<button class="opt" data-i="${i}">${String.fromCharCode(65+i)}) ${o}</button>`).join('')}</div><div class="exp hide reveal-box small"></div>`;
+  el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;el.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===d.c)x.classList.add('ok');else if(j===i)x.classList.add('bad');});
+    const ex=el.querySelector('.exp');ex.innerHTML=(i===d.c?'<b style="color:var(--green)">Isso. Você enxergou o pulmão.</b> ':'<b style="color:var(--red)">Quase. Veja onde o raciocínio desviou:</b> ')+d.e;ex.classList.remove('hide');
+    if(d.w&&!el.querySelector('.wave-box'))waveBox(el,d.w,'No ventilador: como isso aparece');
+    if(onAns)onAns(i===d.c);});}
+/* =================== MÓDULO 0 =================== */
+/* capa */
+(function(){const s=$('#coverCanvas').closest('.slide');const e=new Engine({mode:'VCV',fr:14});const m=new Monitor($('#coverCanvas'),e,{lanes:['P','F','V'],win:12,grid:true,faint:false});loops.push({slide:s,fn:dt=>m.tick(dt)});})();
+
+/* ---------- ventilador por dentro ---------- */
+(function(){
+  const svg=$('#ventSvg');
+  const IN="M250,110 L340,110 L520,110 Q585,110 600,190 C660,190 680,80 760,80 L780,80 L780,150";
+  const OUT="M780,150 L780,80 L760,80 C680,80 660,190 600,190 Q585,260 520,260 L340,260 L250,260 L120,260 L70,310";
+  svg.innerHTML=`
+  <defs><filter id="glw"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <rect x="20" y="30" width="320" height="300" rx="18" fill="#021418" stroke="#19d3c5" stroke-opacity=".6"/>
+  <text x="40" y="58" fill="#19d3c5" font-size="15" font-weight="800" letter-spacing="3">VENTILADOR</text>
+  <circle cx="60" cy="100" r="18" fill="#0b4652" stroke="#7ff5ea"/><text x="60" y="105" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">O₂</text>
+  <circle cx="60" cy="150" r="18" fill="#0b4652" stroke="#7ff5ea"/><text x="60" y="155" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">Ar</text>
+  <path d="M78,100 L120,115 M78,150 L120,125" stroke="#7ff5ea" stroke-width="3"/>
+  <rect x="120" y="98" width="70" height="40" rx="8" fill="#0b4652" stroke="#7ff5ea"/><text x="155" y="122" text-anchor="middle" fill="#fff" font-size="11">misturador</text>
+  <path d="M190,110 L228,110" stroke="#7ff5ea" stroke-width="5"/>
+  <g id="vIn" transform="translate(250,110)"><circle r="24" fill="#03191f" stroke="#fff" stroke-width="2"/><rect id="vInGate" x="-20" y="-4" width="40" height="8" rx="3" fill="#3ee08f"/></g>
+  <text x="250" y="156" text-anchor="middle" fill="#ff9f5a" font-size="12" font-weight="700">válvula inspiratória</text>
+  <text id="vInSt" x="250" y="172" text-anchor="middle" fill="#3ee08f" font-size="12" font-weight="800">ABERTA</text>
+  <g id="vEx" transform="translate(250,260)"><circle r="24" fill="#03191f" stroke="#fff" stroke-width="2"/><rect id="vExGate" x="-20" y="-4" width="40" height="8" rx="3" fill="#ff5d6c"/></g>
+  <text x="250" y="222" text-anchor="middle" fill="#8fa8ff" font-size="12" font-weight="700">válvula expiratória</text>
+  <text id="vExSt" x="250" y="303" text-anchor="middle" fill="#ff5d6c" font-size="12" font-weight="800">FECHADA</text>
+  <path d="M226,260 L120,260 L70,310" stroke="#8fa8ff" stroke-width="5" fill="none" stroke-opacity=".7"/>
+  <text x="60" y="292" fill="#9cc3c9" font-size="11">saída para</text><text x="60" y="306" fill="#9cc3c9" font-size="11">o ambiente</text>
+  <text x="150" y="250" fill="#19d3c5" font-size="11" font-weight="700">segura a PEEP</text>
+  <rect x="300" y="186" width="30" height="0" fill="none"/>
+  <path d="${IN.replace('M250,110 L340,110','M340,110')}" fill="none" stroke="#ff9f5a" stroke-opacity=".35" stroke-width="16" stroke-linecap="round"/>
+  <path d="M600,190 Q585,260 520,260 L340,260" fill="none" stroke="#8fa8ff" stroke-opacity=".35" stroke-width="16" stroke-linecap="round"/>
+  <path d="M272,110 L340,110" stroke="#ff9f5a" stroke-opacity=".35" stroke-width="10"/><path d="M272,260 L340,260" stroke="#8fa8ff" stroke-opacity=".35" stroke-width="10"/>
+  <text x="430" y="98" fill="#ff9f5a" font-size="12" font-weight="700">ramo inspiratório</text>
+  <text x="430" y="285" fill="#8fa8ff" font-size="12" font-weight="700">ramo expiratório</text>
+  <circle cx="600" cy="190" r="12" fill="#0b4652" stroke="#fff"/><text x="560" y="214" fill="#9cc3c9" font-size="11">peça em Y</text>
+  <text x="640" y="125" fill="#9cc3c9" font-size="11">tubo</text>
+  <rect x="772" y="70" width="16" height="85" rx="6" fill="#0e5a68" stroke="#7ff5ea"/>
+  <g id="lungs"><ellipse id="lL" cx="736" cy="235" rx="34" ry="70" fill="rgba(127,245,234,.18)" stroke="#7ff5ea" stroke-width="3"/><ellipse id="lR" cx="824" cy="235" rx="34" ry="70" fill="rgba(127,245,234,.18)" stroke="#7ff5ea" stroke-width="3"/></g>
+  <path d="M780,150 L752,180 M780,150 L808,180" stroke="#7ff5ea" stroke-width="5"/>
+  <text x="780" y="335" text-anchor="middle" fill="#9cc3c9" font-size="11">pulmões</text>
+  <text id="lTxt" x="780" y="240" text-anchor="middle" fill="#fff" font-size="12" font-family="JetBrains Mono" font-weight="700"></text>
+  <rect x="860" y="40" width="130" height="64" rx="10" fill="#021418" stroke="#19d3c5" stroke-opacity=".5"/>
+  <text x="872" y="62" fill="#9cc3c9" font-size="11">fase</text><text id="phTxt" x="872" y="88" fill="#fff" font-size="16" font-weight="800"></text>
+  <path id="pIn" d="${IN}" fill="none" stroke="none"/><path id="pOut" d="${OUT}" fill="none" stroke="none"/>
+  <g id="parts"></g>`;
+  const pIn=$('#pIn'),pOut=$('#pOut'),LIn=pIn.getTotalLength(),LOut=pOut.getTotalLength(),parts=$('#parts');const N=22;
+  for(let i=0;i<N;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r','4.5');c.setAttribute('filter','url(#glw)');parts.appendChild(c);}
+  const dots=[...parts.children];
+  let mode='VCV',speed=0.35,run=true,tc=0.05,off=0,w=null,sim=null;
+  const PH={i:['Fase 1 · Fluxo inspiratório','A <b style="color:var(--cP)">válvula inspiratória abre</b> e a expiratória fica <b>fechada</b>. O gás sai do misturador, passa pelo ramo inspiratório, pela peça em Y e pelo tubo, e enche o pulmão. <b>Começa o Ti.</b>'],
+    p:['Fase 2 · Pausa inspiratória','A <b>válvula inspiratória fecha</b> e a expiratória <b>ainda não abriu</b>: as duas portas estão fechadas. O ar fica preso, o fluxo é zero e a pressão cai do pico para o <b>platô</b>. <b>Ainda é Ti.</b>'],
+    e:['Fase 3 · Expiração','A <b style="color:var(--cV)">válvula expiratória abre</b> (só até a PEEP) e a inspiratória está fechada. O ventilador não puxa nada: o pulmão <b>esvazia sozinho</b>, pelo ramo expiratório. <b>Começa o Te.</b>']};
+  const PHpcv={i:['Fase 1 · Inspiração em PCV','A <b style="color:var(--cP)">válvula inspiratória abre</b> e ajusta a abertura o tempo todo para <b>manter a pressão programada</b>. O fluxo começa alto e vai caindo. A expiratória está fechada. <b>Ti.</b>'],
+    e:PH.e};
+  function build(){const p=mode==='VCV'?{vt:500,flow:60,pause:0.4,fr:15}:mode==='VCV0'?{vt:500,flow:60,pause:0,fr:15}:{mode:'PCV',pinsp:12,ti:1.0,fr:15};
+    if(!w)w=new Wave($('#vWave'),{lanes:['P','F','V'],cycles:1,ann:false,phaseLabels:true,auto:false,sets:[{p}]});else{w.cfg.sets=[{p}];w.compute();}
+    sim=w.sets[0].sim;buildBar();}
+  function buildBar(){const T=sim.Tt,b=$('#vBar');const tf=sim.tf,ti=sim.ti;const pct=t=>(t/T*100)+'%';
+    let h='';if(tf!=null&&ti>tf+0.01){h+=`<div style="position:absolute;left:0;width:${pct(tf)};top:0;height:20px;background:rgba(255,159,90,.55);border-radius:6px 0 0 6px"></div><div style="position:absolute;left:${pct(tf)};width:${pct(ti-tf)};top:0;height:20px;background:rgba(255,209,102,.55)"></div>`;}
+    else h+=`<div style="position:absolute;left:0;width:${pct(ti)};top:0;height:20px;background:rgba(255,159,90,.55);border-radius:6px 0 0 6px"></div>`;
+    h+=`<div style="position:absolute;left:${pct(ti)};right:0;top:0;height:20px;background:rgba(143,168,255,.45);border-radius:0 6px 6px 0"></div>
+      <div class="xs" style="position:absolute;left:0;width:${pct(ti)};top:24px;text-align:center;color:var(--cP);font-weight:800">Ti = ${fmt(ti,2)} s · válv. insp. abre → válv. exp. abre</div>
+      <div class="xs" style="position:absolute;left:${pct(ti)};right:0;top:24px;text-align:center;color:var(--cV);font-weight:800">Te = ${fmt(T-ti,2)} s · válv. exp. abre → próxima insp.</div>
+      <div id="vCur" style="position:absolute;top:-4px;width:2px;height:28px;background:#fff;box-shadow:0 0 8px #fff"></div>`;b.innerHTML=h;}
+  function setValve(id,open,exp){const g=$('#'+id+'Gate'),st=$('#'+id+'St');g.setAttribute('transform',open?'rotate(0)':'rotate(90)');g.setAttribute('fill',open?'#3ee08f':'#ff5d6c');
+    st.textContent=open?(exp?'ABERTA (até a PEEP)':'ABERTA'):'FECHADA';st.setAttribute('fill',open?'#3ee08f':'#ff5d6c');}
+  function frame(dt){if(run)tc=(tc+dt*speed)%sim.Tt;const j=idxAt(sim,tc),S=sim.S,ph=S.ph[j],q=S.q[j],V=S.V[j];
+    setValve('vIn',ph==='i',false);setValve('vEx',ph==='e',true);
+    const k=1+Math.max(0,V)*0.6;$('#lL').setAttribute('rx',34*k);$('#lR').setAttribute('rx',34*k);$('#lL').setAttribute('ry',70*(1+Math.max(0,V)*0.25));$('#lR').setAttribute('ry',70*(1+Math.max(0,V)*0.25));
+    $('#lL').setAttribute('cx',736-(k-1)*34);$('#lR').setAttribute('cx',824+(k-1)*34);
+    const glow=ph==='p'?'rgba(255,209,102,.35)':'rgba(127,245,234,.18)';$('#lL').setAttribute('fill',glow);$('#lR').setAttribute('fill',glow);
+    $('#lTxt').textContent=Math.round(S.vd[j])+' mL';
+    $('#phTxt').textContent=ph==='i'?'INSPIRAÇÃO':ph==='p'?'PAUSA':'EXPIRAÇÃO';$('#phTxt').setAttribute('fill',ph==='i'?'#ff9f5a':ph==='p'?'#ffd166':'#8fa8ff');
+    off+=dt*(run?speed:0)*Math.abs(q)/60*0.9;
+    dots.forEach((d,i)=>{if(Math.abs(q)<1.5){d.setAttribute('opacity','0');return;}const path=q>0?pIn:pOut,L=q>0?LIn:LOut;const s=((i/N)+off)%1;const pt=path.getPointAtLength(s*L);
+      d.setAttribute('cx',pt.x);d.setAttribute('cy',pt.y);d.setAttribute('fill',q>0?'#ff9f5a':'#8fa8ff');d.setAttribute('opacity',String(Math.min(1,Math.abs(q)/25)));});
+    const T=PH[ph]&&mode!=='PCV'?PH[ph]:(PHpcv[ph]||PH[ph]);$('#vTxt').innerHTML=`<h3>${T[0]}</h3><p class="small">${T[1]}</p><div class="readouts" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px"><div class="ro"><div class="l">Pressão</div><div class="v">${fmt(S.paw[j],0)}<span class="u">cmH₂O</span></div></div><div class="ro"><div class="l">Fluxo</div><div class="v">${fmt(q,0)}<span class="u">L/min</span></div></div><div class="ro"><div class="l">Volume</div><div class="v">${fmt(S.vd[j],0)}<span class="u">mL</span></div></div></div>`;
+    w.cur=tc;w.draw(1);const vc=$('#vCur');if(vc)vc.style.left=(tc/sim.Tt*100)+'%';}
+  const mb=$('#vMode');[['VCV','VCV com pausa'],['VCV0','VCV sem pausa'],['PCV','PCV']].forEach(([k,l],i)=>{const b=document.createElement('button');b.className='btn'+(i===0?' on':'');b.textContent=l;b.onclick=()=>{mode=k;tc=0.02;$$('#vMode .btn').forEach(x=>x.classList.toggle('on',x===b));build();};mb.appendChild(b);});
+  const sb=$('#vSpeed');[[0.2,'0,2×'],[0.35,'0,35×'],[1,'1×']].forEach(([v,l])=>{const b=document.createElement('button');b.className='btn ghost'+(v===speed?' on':'');b.textContent=l;b.onclick=()=>{speed=v;$$('#vSpeed .btn').forEach(x=>x.classList.toggle('on',x===b));};sb.appendChild(b);});
+  const st=$('#vStep');[['i','▶ fase 1'],['p','▶ pausa'],['e','▶ expiração']].forEach(([ph,l])=>{const b=document.createElement('button');b.className='btn ghost';b.textContent=l;b.onclick=()=>{const S=sim.S;const j=S.ph.indexOf(ph);if(j<0)return;let k=j;while(k<S.ph.length-1&&S.ph[k+1]===ph)k++;tc=(S.t[j]+S.t[k])/2;run=false;$('#vPlay').textContent='▶ Continuar';};st.appendChild(b);});
+  $('#vPlay').onclick=()=>{run=!run;$('#vPlay').textContent=run?'⏸ Pausar':'▶ Continuar';};
+  build();loops.push({slide:svg.closest('.slide'),fn:frame});
+})();
+
+/* ---------- comparativos VCV × PCV ---------- */
+const PV={vt:500,flow:60,pause:0.3,fr:15},PP={mode:'PCV',pinsp:12,ti:1.0,fr:15};
+[['#pV','P',PV],['#pP','P',PP],['#fV','F',PV],['#fP','F',PP],['#vV','V',PV],['#vP','V',PP]].forEach(([id,l,p])=>new Wave($(id),{lanes:[l],cycles:2,brackets:false,sets:[{p}]}));
+new Wave($('#sV'),{lanes:['P','F','V'],cycles:1,phaseLabels:true,brackets:false,sets:[{p:PV}]});
+new Wave($('#sP'),{lanes:['P','F','V'],cycles:1,phaseLabels:true,sets:[{p:PP}]});
+
+/* ---------- barra de janela genérica ---------- */
+function winBar(el,ti,te,maxT,opts){opts=opts||{};const T=ti+te,sc=v=>(v/maxT*100)+'%';
+  el.innerHTML=`<div style="position:absolute;left:0;top:0;height:30px;width:${sc(T)};border:2px solid var(--white);border-radius:8px;transition:width .35s"></div>
+   <div style="position:absolute;left:0;top:0;height:30px;width:${sc(ti)};background:rgba(255,159,90,.75);border-radius:8px 0 0 8px;transition:width .35s;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#02262b;overflow:hidden">Ti ${fmt(ti,2)} s</div>
+   <div style="position:absolute;left:${sc(ti)};top:0;height:30px;width:${sc(te)};background:${opts.teBad?'rgba(255,93,108,.7)':'rgba(143,168,255,.65)'};border-radius:0 8px 8px 0;transition:all .35s;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#02262b;overflow:hidden">Te ${fmt(te,2)} s</div>
+   ${opts.need?`<div title="Te necessário (3τ)" style="position:absolute;left:${sc(ti)};top:33px;height:6px;width:${sc(opts.need)};background:repeating-linear-gradient(90deg,#ffd166 0 6px,transparent 6px 10px)"></div><div class="xs" style="position:absolute;left:${sc(ti)};top:40px;color:var(--yellow)">o pulmão precisa de 3τ = ${fmt(opts.need,1)} s</div>`:''}
+   <div class="xs mono" style="position:absolute;left:calc(${sc(T)} + 6px);top:7px;color:var(--white);white-space:nowrap">janela ${fmt(T,2)} s</div>`;}
+winBar($('#jDemo'),1,2,6);
+
+/* ---------- simulador da janela ---------- */
+(function(){const slide=$('#jCanvas').closest('.slide');const PAT={normal:{n:'Normal',C:50,R:10},dpoc:{n:'DPOC',C:60,R:25},sdra:{n:'SDRA',C:25,R:12}};
+  let pat='normal',ti=1.0,te=2.0;const eng=new Engine({mode:'PCV',pinsp:12,peep:5,ti,fr:60/(ti+te),C:50,R:10});const mon=new Monitor($('#jCanvas'),eng,{win:12});
+  const RO=[['win','Janela','s'],['fr','FR','irpm'],['ie','I:E',''],['tau','τ do paciente','s'],['ratio','Te ÷ τ',''],['vt','Vt','mL'],['ve','Vol. minuto','L/min'],['peept','PEEP total','cmH₂O']];
+  $('#jRO').innerHTML=RO.map(([k,l,u])=>`<div class="ro" id="jr-${k}"><div class="l">${l}</div><div class="v"><span>—</span><span class="u">${u}</span></div></div>`).join('');
+  const pt=$('#jPat');Object.entries(PAT).forEach(([k,v])=>{const b=document.createElement('button');b.className='btn ghost'+(k===pat?' on':'');b.textContent=v.n;b.onclick=()=>{pat=k;$$('#jPat .btn').forEach(x=>x.classList.toggle('on',x===b));apply();msg(`Paciente: <b>${v.n}</b>. τ = R × C = ${v.R} × ${fmt(v.C/1000,3)} = <b>${fmt(v.R*v.C/1000,2)} s</b>. Ele precisa de cerca de 3τ = ${fmt(3*v.R*v.C/1000,1)} s de Te para esvaziar 95%.`);};pt.appendChild(b);});
+  function msg(h){$('#jMsg').innerHTML=h;}
+  function apply(){const P=PAT[pat];eng.set({ti,fr:60/(ti+te),C:P.C,R:P.R});sync();}
+  function sync(){$('#jTi').value=ti;$('#jTe').value=te;$('#jFR').value=60/(ti+te);$('#jTio').textContent=fmt(ti,2)+' s';$('#jTeo').textContent=fmt(te,2)+' s';$('#jFRo').textContent=fmt(60/(ti+te),1);
+    const P=PAT[pat],tau=P.R*P.C/1000;winBar($('#jBar'),ti,te,12,{need:3*tau,teBad:te<3*tau});$('#jWinTxt').textContent=`60 ÷ ${fmt(60/(ti+te),1)} = ${fmt(ti+te,2)} s`;}
+  $('#jTi').oninput=()=>{const T=ti+te;const nti=Math.min(+$('#jTi').value,T-0.3);const ote=te;ti=nti;te=T-ti;apply();
+    msg(`Você mexeu no <b style="color:var(--cP)">Ti</b> (o tempo do ventilador). A <b>janela continua ${fmt(T,2)} s</b> e a FR continua ${fmt(60/T,1)}. Quem pagou foi o paciente: o <b style="color:var(--cV)">Te</b> foi de ${fmt(ote,2)} para <b>${fmt(te,2)} s</b>.`);};
+  $('#jTe').oninput=()=>{const oT=ti+te,ofr=60/oT;te=Math.max(0.3,+$('#jTe').value);if(60/(ti+te)>40)te=60/40-ti;if(60/(ti+te)<6)te=10-ti;apply();const T=ti+te;
+    msg(`Você mexeu no <b style="color:var(--cV)">Te</b> (o tempo do paciente). O Ti ficou em ${fmt(ti,2)} s, mas a <b>janela mudou</b>: de ${fmt(oT,2)} para <b>${fmt(T,2)} s</b>, e a FR foi de ${fmt(ofr,1)} para <b>${fmt(60/T,1)}</b>. ${T>oT?'Mais tempo para expirar custa menos ciclos por minuto: olhe o volume-minuto.':'Menos Te, mais ciclos por minuto.'}`);};
+  $('#jFR').oninput=()=>{const fr=+$('#jFR').value,T=60/fr;const ote=te;ti=Math.min(ti,T-0.3);te=T-ti;apply();
+    msg(`Você mexeu na <b>FR</b>: a janela passou a ${fmt(T,2)} s. O Ti (${fmt(ti,2)} s) é do ventilador e ficou igual; o <b style="color:var(--cV)">Te</b> foi de ${fmt(ote,2)} para <b>${fmt(te,2)} s</b>.`);};
+  function readouts(){const m=eng.m,P=PAT[pat],tau=P.R*P.C/1000,fr=60/(ti+te);const set=(k,v,c)=>{const el=$('#jr-'+k);el.querySelector('.v span').textContent=v;el.className='ro'+(c?' '+c:'');};
+    set('win',fmt(ti+te,2));set('fr',fmt(fr,1));set('ie','1:'+fmt(te/ti,1));set('tau',fmt(tau,2));set('ratio',fmt(te/tau,1),te/tau<3?'warn':'');set('vt',fmt(m.vt,0));set('ve',fmt((m.vt||0)*fr/1000,1));
+    const ap=m.peepTot!=null?m.peepTot-5:0;set('peept',fmt(m.peepTot,1),ap>1?'alarm':'');}
+  loops.push({slide,fn:dt=>{mon.tick(dt);readouts();}});apply();msg('Mexa em <b style="color:var(--cP)">Ti</b>, em <b style="color:var(--cV)">Te</b> e na <b>FR</b>, e observe a moldura branca: ela é a janela.');
+  const EXP=[{t:'1 · Aumentar o Ti',b:{pat:'normal',ti:1.0,te:2.0},q:'FR 20 (janela 3 s), Ti 1 s. Se o Ti for para 1,6 s, o que acontece com a janela?',o:['A janela aumenta','A janela fica igual (3 s) e o Te cai para 1,4 s','A FR aumenta','O Te aumenta'],c:1,set:{ti:1.6,te:1.4},e:'O Ti é do ventilador: ele cresce <b>dentro</b> da mesma janela. Quem perde tempo é o Te.'},
+    {t:'2 · O DPOC precisa de Te',b:{pat:'dpoc',ti:1.0,te:1.5},q:'DPOC (τ = 1,5 s), Ti 1 s, FR 24. Para dar Te de 4,5 s (3τ) sem mexer no Ti, o que precisa acontecer?',o:['Aumentar a FR','Aumentar a janela para 5,5 s, baixando a FR para ≈ 11','Aumentar o Ti','Nada: o pulmão se adapta'],c:1,set:{te:4.5},e:'Te maior só cabe numa <b>janela maior</b>: 1 + 4,5 = 5,5 s → FR ≈ 11. Veja o fluxo expiratório voltar a zero e a PEEP total cair.'},
+    {t:'3 · O preço da janela grande',b:{pat:'dpoc',ti:1.0,te:4.5},q:'Com a FR baixa no DPOC, o que piora?',o:['O auto-PEEP','O volume-minuto cai, e a PaCO₂ tende a subir','O Ti','A complacência'],c:1,set:{},e:'Menos ciclos por minuto = menos volume-minuto. É uma troca consciente: hipercapnia tolerável é melhor do que ar aprisionado (tema da Aula 2).'}];
+  const L=$('#jExp');EXP.forEach(x=>{const d=document.createElement('div');d.className='exp-card';d.innerHTML=`<div class="t"><span>${x.t}</span><button class="btn" style="font-size:.8em;padding:.25em .7em">montar</button></div><div class="body hide" style="margin-top:8px"><div class="quiz"></div></div>`;
+    const body=d.querySelector('.body');d.querySelector('.btn').onclick=()=>{$$('#jExp .body').forEach(b=>b.classList.add('hide'));body.classList.remove('hide');pat=x.b.pat;ti=x.b.ti;te=x.b.te;$$('#jPat .btn').forEach(b=>b.classList.toggle('on',b.textContent===PAT[pat].n));eng.reset();mon.clear();apply();
+      renderQuiz(body.querySelector('.quiz'),{q:x.q,o:x.o,c:x.c,e:x.e},()=>{if(x.set.ti!=null)ti=x.set.ti;if(x.set.te!=null)te=x.set.te;apply();});};L.appendChild(d);});
+})();
+
+/* ---------- quizzes ---------- */
+const QZ={
+ valv:{q:'Durante a pausa inspiratória, as válvulas estão:',o:['Inspiratória aberta, expiratória fechada','As duas fechadas','Expiratória aberta, inspiratória fechada','As duas abertas'],c:1,e:'Pausa = portas fechadas: o ar fica preso, o fluxo é zero e aparece o platô. Ainda faz parte do Ti.'},
+ qp:{q:'Em qual modo a curva de pressão é "quadrada" e por quê?',o:['VCV, porque o volume é fixo','PCV, porque a pressão é o que o ventilador controla','Nos dois','Em nenhum'],c:1,e:'No PCV a pressão é ordem. No VCV ela é resultado: rampa, pico e platô.'},
+ qf:{q:'Em PCV, por que o fluxo inspiratório começa alto e vai caindo?',o:['O ventilador reduz o fluxo de propósito','A diferença entre a pressão do ventilador e a do alvéolo diminui à medida que o pulmão enche','Há vazamento','O paciente está fazendo força'],c:1,e:'Fluxo = (Pvent − Palv) ÷ R. O alvéolo enche, a Palv sobe e a diferença cai, levando o fluxo junto.'},
+ qv:{q:'A curva de volume do VCV sobe em linha reta porque:',o:['O fluxo é constante','A pressão é constante','O pulmão é normal','Há pausa'],c:0,e:'Volume é o fluxo acumulado. Fluxo constante → volume cresce em ritmo constante (reta).'},
+ c1a:{q:'O que está acontecendo?',o:['Falta de Ti: o ventilador não está empurrando o suficiente','Falta de Te: o pulmão (τ ≈ 1,5 s) precisa de ~4,5 s e só tem 1,3 s','PEEP baixa','Complacência baixa'],c:1,e:'O fluxo expiratório que não zera é o pulmão dizendo "ainda não terminei". O ar aprisionado vira auto-PEEP e pressiona o coração (PA baixa).'},
+ c1b:{q:'Qual a melhor primeira mudança?',o:['Aumentar o Ti para 1,8 s','Aumentar a FR para "lavar" o CO₂','Baixar a FR (aumentar a janela) e/ou encurtar o Ti','Aumentar a pressão inspiratória'],c:2,e:'Mais janela, mais Te. Aumentar o Ti ou a FR rouba ainda mais tempo do paciente. <span style="color:var(--yellow)">Pegadinha: o reflexo de aumentar a FR piora o aprisionamento.</span>'},
+ c2a:{q:'Te de 1,2 s é perigoso nesta paciente?',o:['Sim, todo Te menor que 2 s é perigoso','Não necessariamente: τ = 25 × 12 = 0,3 s, e 3τ ≈ 0,9 s cabe em 1,2 s','Sim, a SDRA sempre aprisiona ar','Depende só da FiO₂'],c:1,e:'O pulmão rígido esvazia rápido. Te/τ = 4: dá tempo de esvaziar.'},
+ c2b:{q:'Qual o princípio?',o:['Existe um Te ideal para todos','O Te certo é o que o relógio (τ) daquele pulmão exige','Te longo é sempre melhor','O Ti define o Te ideal'],c:1,e:'A janela se ajusta ao paciente, não o contrário.'},
+ c3a:{q:'O que aconteceu com a janela real?',o:['Continuou 4,3 s','Encolheu para ≈ 2,1 s: cada disparo começa um ciclo novo antes da hora','Aumentou','A janela não existe em PCV'],c:1,e:'A FR programada é a mínima. Se o paciente dispara mais, a janela real encolhe, e com Ti fixo o Te cai de 3,3 para ≈ 1,1 s.'},
+ c3b:{q:'Por que isso confirma que o Te é do paciente?',o:['Porque o ventilador controla tudo','Porque o próprio paciente encurtou o seu tempo de expirar, e o aprisionamento vem dele','Porque o Ti mudou','Não confirma'],c:1,e:'Tratar a causa da agitação e a assincronia (dor, hipoxemia, sedação, ajuste do disparo) devolve a janela ao pulmão. Tema da Aula 2.'}};
+const WQ={
+ valv:{lanes:['P','F'],cycles:1,phaseLabels:true,sets:[{p:{vt:500,flow:60,pause:0.5,fr:15}}],note:'A faixa amarela é a pausa: fluxo zero e a pressão no platô.'},
+ qp:{lanes:['P'],sets:[{p:PP},{p:PV},],note:'Cheia = PCV (pressão quadrada) · tracejado = VCV (rampa, pico, platô).'},
+ qf:{lanes:['F'],sets:[{p:PP},{p:PV}],note:'Cheia = PCV (desacelerado) · tracejado = VCV (quadrado).'},
+ qv:{lanes:['V'],sets:[{p:PV},{p:PP}],note:'Cheia = VCV (reta) · tracejado = PCV (curva).'},
+ c1a:{steady:true,sets:[{p:{mode:'PCV',pinsp:12,ti:1.2,fr:24,C:60,R:25}}],note:'O fluxo expiratório é cortado antes do zero.'},
+ c1b:{steady:true,lanes:['P','F'],sets:[{p:{mode:'PCV',pinsp:12,ti:1.0,fr:11,C:60,R:25},label:'FR 11 · Ti 1,0'},{p:{mode:'PCV',pinsp:12,ti:1.2,fr:24,C:60,R:25},label:'antes: FR 24 · Ti 1,2',col:'#ff5d6c'}],note:'Com janela maior, o fluxo expiratório volta a zero.'},
+ c2a:{steady:true,sets:[{p:{mode:'PCV',pinsp:12,ti:0.8,fr:30,C:25,R:12}}],note:'Mesmo com janela de 2 s, o fluxo expiratório chega a zero: τ curto.'},
+ c3a:{steady:true,lanes:['F','V'],sets:[{p:{mode:'PCV',pinsp:12,ti:1.0,fr:28,C:60,R:25},label:'real: 28/min'},{p:{mode:'PCV',pinsp:12,ti:1.0,fr:14,C:60,R:25},label:'programado: 14/min',col:'#fff'}],note:'Modelo: ciclos a 28/min (o disparo pelo paciente foi simplificado).'}};
+/* =================== MÓDULO 0 · PARTE 2 =================== */
+class WaveData extends Wave{compute(){this.sets=this.cfg.sets.map(s=>Object.assign({},s,{sim:s.data}));this.T=this.sets[0].sim.Tt;}}
+/* modelo didático de PSV com esforço do paciente (Pmus senoidal), disparo por fluxo e ciclagem por % do pico */
+function psvSim(o){o=Object.assign({R:10,C:50,ps:10,peep:5,cycle:25,leak:0,effort:6,Tm:0.9,period:3,n:3,tiMax:2.5,trig:2,exp:0,offset:0.3},o);
+ const dt=0.002,CL=o.C/1000;let V=0,t=0,phase='e',qpk=0,tI0=0,vd=0,trigEff=-1,lastCyc=-9;const S={t:[],paw:[],q:[],vd:[],ph:[],palv:[],V:[]};const ev=[];
+ const eff=o.efforts||Array.from({length:o.n},(_,k)=>o.offset+k*o.period);const total=o.total||(o.offset+o.n*o.period);
+ const done=new Set();let i=0;
+ while(t<total){let pm=0,ei=-1;eff.forEach((e,k)=>{if(t>=e&&t<e+o.Tm){pm=o.effort*Math.sin(Math.PI*(t-e)/o.Tm);ei=k;}});
+  let paw,q,ql=0;
+  if(phase==='i'){let pmx=pm;if(o.exp&&ei<0&&t-tI0>o.Tm+0.15)pmx=-o.exp;paw=o.peep+o.ps+(pmx<0?(-pmx)*0.5:0);q=(o.ps+pmx-V/CL)/o.R;ql=o.leak/60;const qm=q+ql;qpk=Math.max(qpk,qm);
+    if((t-tI0>0.15&&qm<qpk*o.cycle/100)||t-tI0>=o.tiMax){phase='e';lastCyc=t;ev.push({type:'cyc',t,late:t-tI0>=o.tiMax-0.003,ti:t-tI0});}}
+  else{paw=o.peep;q=(pm-V/CL)/o.R;ql=o.leak/60*(o.peep/(o.peep+o.ps));
+    if(pm>0&&ei>=0&&q*60>o.trig&&(ei!==trigEff||t-lastCyc>0.04)){const dbl=ei===trigEff;phase='i';tI0=t;qpk=0;if(!dbl)vd=0;trigEff=ei;ev.push({type:dbl?'dbl':'trig',t,eff:ei});paw=o.peep+o.ps;}
+    else if(pm>0&&ei!==trigEff)paw=o.peep-pm*0.12;}
+  eff.forEach((e,k)=>{if(t>=e+o.Tm&&!done.has(k)){done.add(k);if(!ev.some(x=>(x.type==='trig'||x.type==='dbl')&&x.eff===k))ev.push({type:'miss',t:e+o.Tm*0.5,eff:k});}});
+  V+=q*dt;const qm=(q+ql);vd+=qm*dt;
+  if(i%4===0){S.t.push(t);S.paw.push(paw);S.q.push(qm*60);S.vd.push(vd*1000);S.ph.push(phase==='i'?'i':'e');S.palv.push(o.peep+V/CL);S.V.push(V);}
+  t+=dt;i++;}
+ let ipk=0,imin=0;S.paw.forEach((v,j)=>{if(v>S.paw[ipk])ipk=j});S.q.forEach((v,j)=>{if(v<S.q[imin])imin=j});
+ return{Tt:total,S,ev,p:{mode:'PSV',peep:o.peep,ps:o.ps,R:o.R,C:o.C},tf:null,ti:null,ipk,imin,m:{},tau:o.R*o.C/1000};}
+
+function evHot(sim){const S=sim.S,at=(t,k)=>S[k][idxAt(sim,t)];return sim.ev.map(e=>{
+  if(e.type==='trig')return{n:'D',lane:'P',at:()=>({t:e.t,v:at(e.t+0.03,'paw')})};
+  if(e.type==='dbl')return{n:'2',lane:'P',at:()=>({t:e.t,v:at(e.t+0.03,'paw')})};
+  if(e.type==='cyc')return{n:'C',lane:'F',at:()=>({t:e.t,v:at(e.t-0.01,'q')})};
+  if(e.type==='miss')return{n:'!',lane:'F',at:()=>({t:e.t,v:at(e.t,'q')})};});}
+function waveData(canvas,data,lanes){return new WaveData(canvas,{lanes:lanes||['P','F','V'],ann:false,shadePh:true,sets:[{data}],hot:evHot(data)});}
+const SC={normal:{},auto:{R:25,C:60,ps:18,period:1.9,n:5,effort:5},leak:{leak:35,ps:12,n:2,period:4},prem:{R:12,C:20,ps:4,cycle:70,Tm:1.3,effort:14,n:2,period:3}};
+
+/* ---------- pulmão por dentro ---------- */
+function twoComp(o){o=Object.assign({Q:1,Rt:6,RA:3,RB:15,CA:.025,CB:.025,vt:.5,pause:.8,Tt:5,peep:5},o);const dt=.001;let VA=0,VB=0,t=0;const tf=o.vt/o.Q,ti=tf+o.pause;const S={t:[],paw:[],pa:[],pb:[],qa:[],qb:[],va:[],vb:[],ph:[]};let i=0;
+ while(t<o.Tt){let Q,Pn,paw,ph;const a=VA/(o.CA*o.RA),b=VB/(o.CB*o.RB);
+  if(t<tf){Q=o.Q;Pn=(Q+a+b)/(1/o.RA+1/o.RB);paw=Pn+Q*o.Rt;ph='i';}
+  else if(t<ti){Q=0;Pn=(a+b)/(1/o.RA+1/o.RB);paw=Pn;ph='p';}
+  else{Pn=(a+b)/(1/o.Rt+1/o.RA+1/o.RB);paw=0;ph='e';}
+  const qa=(Pn-VA/o.CA)/o.RA,qb=(Pn-VB/o.CB)/o.RB;VA+=qa*dt;VB+=qb*dt;
+  if(i%5===0){S.t.push(t);S.paw.push(paw+o.peep);S.pa.push(VA/o.CA+o.peep);S.pb.push(VB/o.CB+o.peep);S.qa.push(qa*60);S.qb.push(qb*60);S.va.push(VA);S.vb.push(VB);S.ph.push(ph);}
+  t+=dt;i++;}
+ const near=x=>{let j=S.t.findIndex(v=>v>=x);return j<0?S.t.length-1:j;};let ipk=0;S.paw.forEach((v,j)=>{if(v>S.paw[ipk])ipk=j;});
+ return{S,tf,ti,Tt:o.Tt,o,near,PIP:S.paw[ipk],tPIP:S.t[ipk],P1:S.paw[near(tf+0.004)],P2:S.paw[near(ti-0.004)]};}
+(function(){
+  const svg=$('#lgSvg');
+  const PA="M40,200 L380,200 C450,200 470,110 560,110 L700,110",PB="M40,200 L380,200 C450,200 470,300 560,300 L700,300";
+  svg.innerHTML=`<defs>
+     <filter id="glw2"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+     <linearGradient id="gradA" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="700" y2="0"><stop id="gA0" offset="0"/><stop id="gA1" offset="1"/></linearGradient>
+     <linearGradient id="gradB" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="700" y2="0"><stop id="gB0" offset="0"/><stop id="gB1" offset="1"/></linearGradient>
+     <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffd166"/></marker></defs>
+   <path d="${PA}" stroke="url(#gradA)" stroke-width="22" fill="none" stroke-linecap="round"/>
+   <path d="M380,200 C450,200 470,300 560,300 L700,300" stroke="url(#gradB)" stroke-width="8" fill="none"/>
+   <path d="M40,200 L380,200" stroke="url(#gradA)" stroke-width="32" stroke-linecap="round"/>
+   <text x="150" y="246" fill="#9cc3c9" font-size="16">tubo + traqueia</text>
+   <text x="430" y="62" fill="#9cc3c9" font-size="16">brônquio largo · enche rápido</text>
+   <text x="430" y="352" fill="#9cc3c9" font-size="16">brônquio estreito · enche devagar</text>
+   <text id="trf" x="230" y="172" text-anchor="middle" font-size="17" font-weight="800"></text>
+   <circle id="alvA" cx="760" cy="110" r="40" fill="rgba(127,245,234,.10)" stroke="#7ff5ea" stroke-width="3"/>
+   <circle id="alvB" cx="760" cy="300" r="40" fill="rgba(143,168,255,.10)" stroke="#8fa8ff" stroke-width="3"/>
+   <path id="pend" d="M815,150 C870,190 870,220 815,262" stroke="#ffd166" stroke-width="4" fill="none" marker-end="url(#arw)" opacity="0"/>
+   <text id="pendT" x="872" y="212" fill="#ffd166" font-size="13" font-weight="800" opacity="0">pendelluft</text>
+   <g id="molA"></g><g id="molB"></g><g id="flowDots"></g>
+   <rect x="8" y="58" width="160" height="70" rx="12" fill="#021418" stroke="#ff9f5a" stroke-width="2"/><text x="20" y="80" fill="#ff9f5a" font-size="15" font-weight="800">BOCA · Paw</text><text id="gPaw" x="20" y="114" fill="#fff" font-size="26" font-family="JetBrains Mono" font-weight="700"></text>
+   <rect x="830" y="34" width="160" height="66" rx="12" fill="#021418" stroke="#7ff5ea" stroke-width="2"/><text x="842" y="56" fill="#7ff5ea" font-size="14" font-weight="800">ALVÉOLO RÁPIDO</text><text id="gA" x="842" y="88" fill="#fff" font-size="26" font-family="JetBrains Mono" font-weight="700"></text>
+   <rect x="830" y="300" width="160" height="66" rx="12" fill="#021418" stroke="#8fa8ff" stroke-width="2"/><text x="842" y="322" fill="#8fa8ff" font-size="14" font-weight="800">ALVÉOLO LENTO</text><text id="gB" x="842" y="354" fill="#fff" font-size="26" font-family="JetBrains Mono" font-weight="700"></text>
+   <path id="lgpA" d="${PA}" fill="none" stroke="none"/><path id="lgpB" d="${PB}" fill="none" stroke="none"/>`;
+  const pA=$('#lgpA'),pB=$('#lgpB'),LA=pA.getTotalLength(),LB=pB.getTotalLength();
+  const fd=$('#flowDots');const NA=22,NB=12;for(let i=0;i<NA+NB;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r','5');c.setAttribute('filter','url(#glw2)');fd.appendChild(c);}
+  const dots=[...fd.children];
+  const rnd=(()=>{let s=7;return()=>{s=(s*9301+49297)%233280;return s/233280;};})();const MP=Array.from({length:70},()=>{const a=rnd()*6.283,r=Math.sqrt(rnd());return[Math.cos(a)*r,Math.sin(a)*r];});
+  ['molA','molB'].forEach(id=>{const g=$('#'+id);MP.forEach(()=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r','3.4');g.appendChild(c);});});
+  let opt={Rt:6,CA:.025,CB:.025,Tt:3},sim=twoComp(opt),tc=0.02,run=true,offA=0,offB=0;const speed=0.28;
+  // cor por pressão: turquesa (baixa) → laranja (alta)
+  const pc=p=>{const k=Math.max(0,Math.min(1,(p-5)/25));const a=[25,211,197],b=[255,159,90];return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')})`;};
+  const STEPS=[['1','Fluxo',()=>sim.tf*0.5],['2','PIP',()=>sim.tPIP-0.004],['3','P1',()=>sim.tf+0.02],['4','Acomodação',()=>sim.tf+0.25],['5','Platô',()=>sim.ti-0.03],['6','Expiração',()=>sim.ti+0.15]];
+  const stepOf=t=>{if(t<sim.tf-0.03)return 0;if(t<sim.tf+0.008)return 1;if(t<sim.tf+0.1)return 2;if(t<sim.ti-0.25)return 3;if(t<sim.ti)return 4;return 5;};
+  $('#lgSteps').innerHTML=STEPS.map((s,i)=>`<button class="lg-step" data-i="${i}"><b>${s[0]}</b>${s[1]}</button>`).join('<i>→</i>');
+  $$('#lgSteps .lg-step').forEach(b=>b.onclick=()=>{tc=STEPS[+b.dataset.i][2]();run=false;$('#lgPlay').textContent='▶ Continuar';});
+  const TX=[
+   ['Fluxo: as moléculas em trânsito',s=>`O ventilador empurra 60 L/min. Para atravessar o "cano", as moléculas precisam de pressão extra: a <b style="color:var(--cP)">boca</b> fica mais pressurizada que o <b style="color:var(--turq)">alvéolo</b>, e o cano muda de cor ao longo do caminho. Essa queda é o <b>atrito (R·V̇)</b>. O alvéolo do brônquio largo enche na frente.`],
+   ['PIP: o máximo na boca',s=>`No fim do fluxo, a pressão na boca chega ao máximo: <b style="color:var(--cP)">PIP = pico = ${fmt(s.PIP,0)}</b>. Ela soma PEEP + distensão + atrito.`],
+   ['P1: o trânsito para',s=>`O fluxo para e o atrito some <b>de uma vez</b>: a boca despenca de ${fmt(s.PIP,0)} para <b style="color:var(--yellow)">P1 = ${fmt(s.P1,1)}</b>. Repare: o cano perde o gradiente de cor.`],
+   ['Acomodação: o pulmão se ajeita',s=>`Com as portas fechadas, o alvéolo rápido (mais cheio, pressão maior) <b>passa ar para o lento</b>: é a seta amarela, o <i>pendelluft</i>. Os tecidos também relaxam ao estiramento. A pressão cai mais ${fmt(s.P1-s.P2,1)} cmH₂O.`],
+   ['Platô: a pressão sem trânsito',s=>`Tudo com a mesma cor e a mesma pressão: boca = alvéolo. <b style="color:var(--cV)">Platô = ${fmt(s.P2,1)}</b>, a melhor estimativa à beira-leito da pressão alveolar no fim da inspiração.<div class="afo-inline">"O platô é a pressão sem trânsito: quando o fluxo silencia, os alvéolos se revelam."</div>`],
+   ['Expiração: o pulmão devolve',s=>`A válvula expiratória abre e os alvéolos esvaziam pelo recolhimento elástico até a <b style="color:var(--turq)">PEEP</b>. Eles <b>não esvaziam por completo</b>: a PEEP mantém moléculas lá dentro. O alvéolo do brônquio estreito esvazia por último (τ mais longo).`]];
+  // gráfico
+  const cv=$('#lgCanvas');
+  function drawPlot(){const r=cv.getBoundingClientRect();if(!r.width)return;const d=devicePixelRatio||1;if(cv.width!==Math.round(r.width*d)||cv.height!==Math.round(r.height*d)){cv.width=r.width*d;cv.height=r.height*d;}
+    const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);const W=r.width,H=r.height;g.clearRect(0,0,W,H);const S=sim.S,TW=2.2,pad=30,padR=150,hi=[30,40,50,60].find(v=>v>=sim.PIP*1.15)||70;
+    const X=t=>pad+t/TW*(W-pad-padR),Y=v=>H-14-v/hi*(H-30);
+    [[0,sim.tf,'rgba(255,159,90,.10)','fluxo'],[sim.tf,sim.ti,'rgba(255,209,102,.14)','pausa'],[sim.ti,TW,'rgba(143,168,255,.05)','expiração']].forEach(([a,b,c,l])=>{g.fillStyle=c;g.fillRect(X(a),4,X(b)-X(a),H-18);g.fillStyle='#9cc3c9';g.font='600 11px Inter';g.fillText(l,X(a)+4,16);});
+    g.strokeStyle='rgba(25,211,197,.1)';g.fillStyle='#9cc3c9';g.font='10px JetBrains Mono';for(let v=0;v<=hi;v+=10){g.beginPath();g.moveTo(pad,Y(v));g.lineTo(X(TW),Y(v));g.stroke();g.fillText(v,4,Y(v)+3);}
+    const line=(arr,col,dash,w)=>{g.strokeStyle=col;g.lineWidth=w||2.4;g.setLineDash(dash||[]);g.beginPath();let f=true;arr.forEach((v,j)=>{if(S.t[j]>TW)return;const x=X(S.t[j]),y=Y(v);f?(g.moveTo(x,y),f=false):g.lineTo(x,y);});g.stroke();g.setLineDash([]);};
+    line(S.pa,'#7ff5ea',[5,4],1.8);line(S.pb,'#8fa8ff',[5,4],1.8);line(S.paw,'#ff9f5a',null,3);
+    wdot(g,X(sim.tPIP),Y(sim.PIP),'#ff9f5a',5);wdot(g,X(sim.tf+0.01),Y(sim.P1),'#ffd166',5);wdot(g,X(sim.ti-0.02),Y(sim.P2),'#8fa8ff',5);
+    // escada de leitura à direita
+    const bx=X(TW)+14,pe=5;g.font='700 12px Inter';
+    const br=(y1,y2,col,txt,val)=>{g.strokeStyle=col;g.lineWidth=2.5;g.beginPath();g.moveTo(bx-5,Y(y1));g.lineTo(bx,Y(y1));g.lineTo(bx,Y(y2));g.lineTo(bx-5,Y(y2));g.stroke();g.fillStyle=col;g.fillText(txt,bx+7,(Y(y1)+Y(y2))/2-1);g.font='600 11px JetBrains Mono';g.fillText(fmt(val,1),bx+7,(Y(y1)+Y(y2))/2+12);g.font='700 12px Inter';};
+    g.setLineDash([3,3]);g.strokeStyle='rgba(255,255,255,.25)';[[sim.PIP,'#ff9f5a'],[sim.P1,'#ffd166'],[sim.P2,'#8fa8ff'],[pe,'#19d3c5']].forEach(([v])=>{g.beginPath();g.moveTo(X(sim.tPIP),Y(v));g.lineTo(bx,Y(v));g.stroke();});g.setLineDash([]);
+    br(sim.PIP,sim.P1,'#ff9f5a','atrito',sim.PIP-sim.P1);
+    if(Y(sim.P2)-Y(sim.P1)>12)br(sim.P1,sim.P2,'#ffd166','acomodação',sim.P1-sim.P2);
+    br(sim.P2,pe,'#8fa8ff','distensão (DP)',sim.P2-pe);
+    wlbl(g,'PIP '+fmt(sim.PIP,0),X(sim.tPIP)-4,Y(sim.PIP)-8,'#ff9f5a','right');wlbl(g,'P1 '+fmt(sim.P1,1),X(sim.tf)+8,Y(sim.P1)-8,'#ffd166');wlbl(g,'platô '+fmt(sim.P2,1),X(sim.ti)-4,Y(sim.P2)+18,'#8fa8ff','right');
+    g.font='600 11px Inter';g.fillStyle='#ff9f5a';g.fillText('— Paw',X(TW)-210,H-18);g.fillStyle='#7ff5ea';g.fillText('- - rápido',X(TW)-150,H-18);g.fillStyle='#8fa8ff';g.fillText('- - lento',X(TW)-82,H-18);
+    if(tc<=TW){const x=X(tc);g.strokeStyle='#fff';g.lineWidth=1.6;g.beginPath();g.moveTo(x,4);g.lineTo(x,H-14);g.stroke();}}
+  // escada vertical (pressão)
+  const lc=$('#lgLadder');
+  function drawLadder(j){const r=lc.getBoundingClientRect();if(!r.width||!r.height)return;const d=devicePixelRatio||1;if(lc.width!==Math.round(r.width*d)||lc.height!==Math.round(r.height*d)){lc.width=r.width*d;lc.height=r.height*d;}
+    const g=lc.getContext('2d');g.setTransform(d,0,0,d,0,0);const W=r.width,H=r.height;g.clearRect(0,0,W,H);const S=sim.S,hi=[30,40,50,60].find(v=>v>=sim.PIP*1.15)||70;const Y=v=>H-12-v/hi*(H-34);
+    g.fillStyle='#9cc3c9';g.font='700 11px Inter';g.fillText('PRESSÃO (cmH₂O)',8,14);
+    const x0=46,x1=W-8;g.strokeStyle='rgba(25,211,197,.12)';g.font='10px JetBrains Mono';for(let v=0;v<=hi;v+=10){g.beginPath();g.moveTo(x0,Y(v));g.lineTo(x1,Y(v));g.stroke();g.fillStyle='#9cc3c9';g.fillText(v,10,Y(v)+3);}
+    [[sim.PIP,'PIP','#ff9f5a',0],[sim.P1,'P1','#ffd166',1],[sim.P2,'platô','#8fa8ff',0],[5,'PEEP','#19d3c5',0]].forEach(([v,l,c,o])=>{g.strokeStyle=c;g.globalAlpha=.55;g.setLineDash([4,3]);g.beginPath();g.moveTo(x0,Y(v));g.lineTo(x1,Y(v));g.stroke();g.setLineDash([]);g.globalAlpha=1;g.fillStyle=c;g.font='700 11px Inter';const w=g.measureText(l).width;g.fillText(l,x1-w-(o?48:0),Y(v)-3);});
+    const col=[[S.paw[j],'#ff9f5a','boca'],[S.pa[j],'#7ff5ea','rápido'],[S.pb[j],'#8fa8ff','lento']];const cw=(x1-x0-60)/3;
+    col.forEach(([v,c,l],i)=>{const x=x0+10+i*(cw+8);g.fillStyle=c;g.globalAlpha=.85;g.fillRect(x,Y(v),cw,Y(0)-Y(v));g.globalAlpha=1;g.fillStyle='#fff';g.font='700 12px JetBrains Mono';g.fillText(fmt(v,1),x+2,Y(v)-4);g.fillStyle=c;g.font='600 10px Inter';g.fillText(l,x+2,H-1);});}
+  const RO=[['pip','PIP (pico)','cmH₂O'],['p1','P1','cmH₂O'],['p2','Platô','cmH₂O'],['res','Atrito','PIP − P1'],['red','Acomodação','P1 − platô'],['dp','Distensão (DP)','platô − PEEP']];
+  if($('#lgRO'))$('#lgRO').innerHTML=RO.map(([k,l,u])=>`<div class="ro"><div class="l">${l}</div><div class="v"><span id="lgr-${k}">—</span><span class="u">${u}</span></div></div>`).join('');
+  function ro(){if(!$('#lgr-pip'))return;const s=sim;$('#lgr-pip').textContent=fmt(s.PIP,1);$('#lgr-p1').textContent=fmt(s.P1,1);$('#lgr-p2').textContent=fmt(s.P2,1);$('#lgr-res').textContent=fmt(s.PIP-s.P1,1);$('#lgr-red').textContent=fmt(s.P1-s.P2,1);$('#lgr-dp').textContent=fmt(s.P2-5,1);}
+  let lastStep=-1;
+  function frame(dt){if(run)tc=(tc+dt*speed)%sim.Tt;const j=sim.near(tc),S=sim.S,ph=S.ph[j];
+    $('#lgT').value=Math.round(tc/sim.Tt*1000);$('#lgTo').textContent=fmt(tc,2)+' s';
+    const base=0.06;const rA=36+(S.va[j])/0.3*46,rB=36+(S.vb[j])/0.3*46;$('#alvA').setAttribute('r',rA);$('#alvB').setAttribute('r',rB);
+    $('#alvA').setAttribute('fill',pc(S.pa[j]).replace('rgb','rgba').replace(')',',.16)'));$('#alvB').setAttribute('fill',pc(S.pb[j]).replace('rgb','rgba').replace(')',',.16)'));
+    [['molA',S.va[j],rA,110,'#7ff5ea'],['molB',S.vb[j],rB,300,'#8fa8ff']].forEach(([id,v,r,cy,col])=>{const n=12+Math.round(Math.max(0,v)/0.3*48);[...$('#'+id).children].forEach((c,i)=>{const [x,y]=MP[i];c.setAttribute('cx',760+x*(r-7));c.setAttribute('cy',cy+y*(r-7));c.setAttribute('fill',col);c.setAttribute('opacity',i<n?(i<12?'0.55':'0.95'):'0');});});
+    // gradiente de pressão no cano
+    $('#gA0').setAttribute('stop-color',pc(S.paw[j]));$('#gA1').setAttribute('stop-color',pc(S.pa[j]));$('#gB0').setAttribute('stop-color',pc(S.paw[j]));$('#gB1').setAttribute('stop-color',pc(S.pb[j]));
+    const dP=S.paw[j]-(S.pa[j]+S.pb[j])/2;const trf=$('#trf');
+    if(ph==='i'){trf.textContent='TRÂNSITO: boca > alvéolo (atrito)';trf.setAttribute('fill','#ff9f5a');}
+    else if(ph==='p'){trf.textContent=Math.abs(S.pa[j]-S.pb[j])>0.4?'SEM FLUXO NA BOCA · acomodando':'SEM TRÂNSITO: boca = alvéolo';trf.setAttribute('fill',Math.abs(S.pa[j]-S.pb[j])>0.4?'#ffd166':'#8fa8ff');}
+    else{trf.textContent='DEVOLVENDO: alvéolo > boca';trf.setAttribute('fill','#8fa8ff');}
+    const pend=ph==='p'&&S.qb[j]>0.6;$('#pend').setAttribute('opacity',pend?Math.min(1,S.qb[j]/6).toFixed(2):'0');$('#pendT').setAttribute('opacity',pend?'1':'0');
+    const qa=S.qa[j],qb=S.qb[j];offA+=dt*(run?speed:0)*qa/60*1.6;offB+=dt*(run?speed:0)*qb/60*1.6;
+    dots.forEach((dd,i)=>{const isA=i<NA,q=isA?qa:qb,path=isA?pA:pB,L=isA?LA:LB,n=isA?NA:NB,k=isA?i:i-NA;if(Math.abs(q)<0.6){dd.setAttribute('opacity','0');return;}
+      let s=((k/n)+(isA?offA:offB))%1;if(s<0)s+=1;if(ph==='p')s=0.6+0.4*s;const pt=path.getPointAtLength(s*L);dd.setAttribute('cx',pt.x);dd.setAttribute('cy',pt.y);dd.setAttribute('fill',q>0?'#ff9f5a':'#8fa8ff');dd.setAttribute('opacity',String(Math.min(1,Math.abs(q)/10)));});
+    $('#gPaw').textContent=fmt(S.paw[j],1);$('#gA').textContent=fmt(S.pa[j],1);$('#gB').textContent=fmt(S.pb[j],1);
+    const st=stepOf(S.t[j]);if(st!==lastStep){lastStep=st;$$('#lgSteps .lg-step').forEach((b,i)=>b.classList.toggle('on',i===st));$('#lgTxt').innerHTML=`<div class="lg-stepn">PASSO ${st+1} DE 6</div><h3>${TX[st][0]}</h3><p class="small">${TX[st][1](sim)}</p>`;}
+    drawPlot();drawLadder(j);}
+  $('#lgPlay').onclick=()=>{run=!run;$('#lgPlay').textContent=run?'⏸ Pausar':'▶ Continuar';};
+  $('#lgT').oninput=()=>{tc=$('#lgT').value/1000*sim.Tt;run=false;$('#lgPlay').textContent='▶ Continuar';};
+  const mk=(box,items)=>items.forEach(([l,o],i)=>{const b=document.createElement('button');b.className='btn ghost'+(i===0?' on':'');b.textContent=l;b.onclick=()=>{Object.assign(opt,o);sim=twoComp(opt);lastStep=-1;ro();$$(box+' .btn').forEach(x=>x.classList.toggle('on',x===b));};$(box).appendChild(b);});
+  mk('#lgAir',[['Via aérea normal',{Rt:6}],['Via aérea estreita',{Rt:20}]]);mk('#lgLung',[['Pulmão normal',{CA:.025,CB:.025}],['Pulmão rígido',{CA:.012,CB:.012}]]);
+  ro();loops.push({slide:svg.closest('.slide'),fn:frame});
+})();
+
+/* ---------- disparo × ciclagem, falhas ---------- */
+waveData($('#dcWave'),psvSim(SC.normal));
+(function(){const w=waveData($('#ftWave'),psvSim(SC.normal));const V=[['Normal: todo esforço dispara',SC.normal,'Cada esforço (D) vira respiração. Repare na pequena queda de pressão no disparo.'],['Auto-PEEP: esforços perdidos',SC.auto,'DPOC com suporte alto: Vt grande, expiração longa. Os esforços no meio da expiração (!) só fazem o fluxo expiratório "subir" em direção ao zero, sem virar respiração.']];
+  const tb=$('#ftTabs');V.forEach(([l,o,n],i)=>{const b=document.createElement('button');b.className='btn'+(i===0?' on':'');b.textContent=l;b.onclick=()=>{const d=psvSim(o);w.cfg.sets=[{data:d}];w.cfg.hot=evHot(d);w.compute();w.play();$('#ftNote').innerHTML='<b>D</b> = disparo · <b>C</b> = ciclagem · <b>!</b> = esforço sem disparo. '+n;$$('#ftTabs .btn').forEach(x=>x.classList.toggle('on',x===b));};tb.appendChild(b);});
+  $('#ftNote').innerHTML='<b>D</b> = disparo · <b>C</b> = ciclagem · <b>!</b> = esforço sem disparo. '+V[0][2];})();
+(function(){const w=waveData($('#fcWave'),psvSim(SC.leak));const V=[['Tardia: vazamento',SC.leak,'Vazamento de 35 L/min: o fluxo medido nunca cai até 25% do pico. A inspiração só termina pelo tempo máximo de segurança (C tardio) e o volume não volta à linha de base.'],['Precoce: SDRA',SC.prem,'SDRA (τ curto) com ciclagem a 70%: a porta fecha enquanto o paciente ainda puxa, e ele dispara de novo (2 = duplo disparo). Repare no volume: o segundo ciclo soma em cima do primeiro (empilhamento).'],['Normal',SC.normal,'Referência: ciclagem quando o fluxo cai a 25% do pico.']];
+  const tb=$('#fcTabs');V.forEach(([l,o,n],i)=>{const b=document.createElement('button');b.className='btn'+(i===0?' on':'');b.textContent=l;b.onclick=()=>{const d=psvSim(o);w.cfg.sets=[{data:d}];w.cfg.hot=evHot(d);w.compute();w.play();$('#fcNote').innerHTML='<b>D</b> = disparo · <b>C</b> = ciclagem · <b>2</b> = duplo disparo. '+n;$$('#fcTabs .btn').forEach(x=>x.classList.toggle('on',x===b));};tb.appendChild(b);});
+  $('#fcNote').innerHTML='<b>D</b> = disparo · <b>C</b> = ciclagem · <b>2</b> = duplo disparo. '+V[0][2];})();
+
+/* quizzes da parte 2 */
+Object.assign(QZ,{
+ nm:{q:'O fluxo parou e a pressão caiu de 25 para 17, depois desceu devagar até 15. Quanto é o platô?',o:['25','17','15','5'],c:2,e:'25 = PIP (pico). 17 = P1 (o atrito sumiu). 15 = platô, depois da acomodação.'},
+ dc1:{q:'Em PSV, durante a expiração, aparece uma pequena queda de pressão e uma "corcova" no fluxo expiratório, sem ciclo novo. O que é?',o:['Ciclagem tardia','Esforço ineficaz (falha de disparo)','Autodisparo','Vazamento'],c:1,e:'O paciente fez força, mas não venceu o limiar, geralmente por auto-PEEP. O fluxo "subiu" em direção ao zero sem virar respiração.'},
+ dc2:{q:'Paciente em PSV com cuff furado: o Ti ficou longo e o fluxo inspiratório não desce. Por quê?',o:['Disparo sensível demais','O fluxo medido nunca cai até o % de ciclagem: ciclagem tardia','Auto-PEEP','Pressão de suporte baixa'],c:1,e:'O ventilador continua "enchendo o furo". A inspiração só termina pelo tempo máximo.'},
+ dc3:{q:'SDRA em PSV, ciclagem a 70%: aparecem dois ciclos colados. Mecanismo?',o:['Autodisparo por água no circuito','Ciclagem precoce: a porta fechou enquanto o paciente puxava, e ele disparou de novo','Esforço ineficaz','Ciclagem tardia'],c:1,e:'τ curto e % de ciclagem alto encurtam o Ti. O esforço continua e gera um duplo disparo, que pode somar dois volumes correntes.'}});
+function tcSim(o){const r=twoComp(o||{}),S=r.S;const sim={Tt:r.Tt,tf:r.tf,ti:r.ti,p:{mode:'VCV',peep:5,flow:60},m:{ppl:r.P2,peepTot:5},S:{t:S.t,paw:S.paw,q:S.qa.map((v,i)=>v+S.qb[i]),vd:S.va.map((v,i)=>(v+S.vb[i])*1000),ph:S.ph,palv:S.pa,V:S.va}};let ipk=0,imin=0;sim.S.paw.forEach((v,j)=>{if(v>sim.S.paw[ipk])ipk=j});sim.S.q.forEach((v,j)=>{if(v<sim.S.q[imin])imin=j});sim.ipk=ipk;sim.imin=imin;sim.r=r;return sim;}
+const NMS=tcSim();
+Object.assign(WQ,{
+ nm:{lanes:['P','F'],ann:false,sets:[{data:NMS}],hot:[{n:'P',lane:'P',at:()=>({t:NMS.r.tPIP,v:NMS.r.PIP})},{n:'1',lane:'P',at:()=>({t:NMS.tf+0.02,v:NMS.r.P1})},{n:'2',lane:'P',at:()=>({t:NMS.ti-0.03,v:NMS.r.P2})}],note:'P = PIP (pico) · 1 = P1 · 2 = platô. Modelo de dois compartimentos.'},dc1:(()=>{const d=psvSim(SC.auto);return{ann:false,shadePh:true,sets:[{data:d}],hot:evHot(d),note:'! = esforço sem disparo (auto-PEEP).'};})(),dc2:(()=>{const d=psvSim(SC.leak);return{ann:false,shadePh:true,sets:[{data:d}],hot:evHot(d),note:'C tardio: o fluxo fica em platô pelo vazamento.'};})(),dc3:(()=>{const d=psvSim(SC.prem);return{ann:false,shadePh:true,sets:[{data:d}],hot:evHot(d),note:'2 = duplo disparo depois de ciclagem precoce.'};})()});
+
+$$('.quiz[data-q]').forEach(el=>{const id=el.dataset.q;renderQuiz(el,Object.assign({},QZ[id],{w:WQ[id]}));});
+
+/* ---------- mnemônicos ---------- */
+const MN=[['O quadrado é o chefe','A curva quadrada mostra o que você programou: fluxo no VCV, pressão no PCV. O resto é o pulmão respondendo.'],
+ ['Ti é do ventilador, Te é do paciente','O ventilador empurra no tempo que você manda; o pulmão esvazia no tempo que ele precisa (3τ).'],
+ ['Janela = 60 ÷ FR','Ti + Te = janela. Mexer no Ti não muda a janela: rouba Te. Para dar Te, aumente a janela (baixe a FR).'],
+ ['Duas portas fechadas = platô','Na pausa, válvula inspiratória e expiratória fechadas: fluxo zero, a pressão alveolar aparece.'],
+ ['Fluxo que não zera é pulmão que não terminou','O fluxo expiratório cortado antes do zero = ar aprisionado = auto-PEEP.'],
+ ['Torneira, balde e ralo','Fluxo é a torneira (velocidade), volume é o balde (quanto entrou), expiração é o ralo (esvazia sozinho).'],
+ ['Pico é pressa, platô é paz','PIP = pressão com fluxo (inclui o atrito). Platô = pressão em repouso, depois da acomodação.'],
+ ['Disparo abre, ciclagem fecha','Disparo abre a válvula inspiratória (tempo, pressão ou fluxo). Ciclagem fecha a inspiração (tempo, volume ou fluxo).'],
+ ['Primeiro vencer o que ficou','No auto-PEEP, o músculo precisa vencer o ar aprisionado antes de disparar: esforço ineficaz.']];
+$('#mnBox').innerHTML=MN.map(m=>`<div class="mn"><div class="k">${m[0]}</div><div class="reveal"><button class="btn ghost" style="font-size:.75em;margin-top:6px">o que significa?</button><div class="reveal-box hide small">${m[1]}</div></div></div>`).join('');
+$$('.reveal').forEach(r=>{const b=r.querySelector('button'),box=r.querySelector('.reveal-box');if(b&&box)b.onclick=()=>box.classList.toggle('hide');});
+
+document.addEventListener('slidechange',()=>{const a=$('.slide.active');WAVES.forEach(w=>{if(w.slide===a&&w.cfg.auto!==false&&w.c.offsetParent!==null)w.play();});});
+window.addEventListener('resize',()=>{const a=$('.slide.active');WAVES.forEach(w=>{if(w.slide===a)w.draw();});});
+
+
+/* ---------- torneira e balde ---------- */
+(function(){const svg=$('#tbSvg');
+  svg.innerHTML=`<defs><linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ff5ea"/><stop offset="1" stop-color="#19a99d"/></linearGradient>
+   <clipPath id="bkClip"><path d="M380,130 L620,130 L590,330 L410,330 Z"/></clipPath></defs>
+   <path d="M60,60 L330,60 L330,92" stroke="#9cc3c9" stroke-width="26" fill="none" stroke-linejoin="round"/>
+   <rect x="300" y="88" width="60" height="22" rx="4" fill="#9cc3c9"/>
+   <g id="tbHandle" transform="translate(240,60)"><rect x="-6" y="-46" width="12" height="40" rx="4" fill="#ff9f5a"/><rect x="-26" y="-52" width="52" height="12" rx="6" fill="#ff9f5a"/></g>
+   <text x="60" y="112" fill="#19d3c5" font-size="18" font-weight="800">TORNEIRA = FLUXO</text>
+   <rect id="tbStream" x="322" y="110" width="16" height="0" fill="url(#wat)" opacity=".9"/>
+   <path d="M380,130 L620,130 L590,330 L410,330 Z" fill="rgba(143,168,255,.06)" stroke="#8fa8ff" stroke-width="5"/>
+   <rect id="tbWater" x="370" y="330" width="260" height="0" fill="url(#wat)" clip-path="url(#bkClip)" opacity=".85"/>
+   <text x="500" y="356" text-anchor="middle" fill="#8fa8ff" font-size="18" font-weight="800">BALDE = VOLUME</text>
+   <path d="M590,300 L680,300 L680,320" stroke="#8fa8ff" stroke-width="14" fill="none"/>
+   <rect id="tbDrain" x="673" y="320" width="14" height="0" fill="url(#wat)" opacity=".9"/>
+   <text x="700" y="292" fill="#8fa8ff" font-size="16" font-weight="800">RALO = EXPIRAÇÃO</text>
+   <rect x="740" y="40" width="240" height="74" rx="12" fill="#021418" stroke="#19d3c5" stroke-width="2"/><text x="756" y="64" fill="#19d3c5" font-size="14" font-weight="800">FLUXO · velocidade</text><text id="tbF" x="756" y="100" fill="#fff" font-size="28" font-family="JetBrains Mono" font-weight="700"></text>
+   <rect x="740" y="130" width="240" height="74" rx="12" fill="#021418" stroke="#8fa8ff" stroke-width="2"/><text x="756" y="154" fill="#8fa8ff" font-size="14" font-weight="800">VOLUME · quanto entrou</text><text id="tbV" x="756" y="190" fill="#fff" font-size="28" font-family="JetBrains Mono" font-weight="700"></text>
+   <text id="tbLeft" x="500" y="122" text-anchor="middle" fill="#ff5d6c" font-size="15" font-weight="800"></text>`;
+  const MODES={VCV:{n:'VCV · torneira constante',p:{vt:500,flow:60,pause:0.3,fr:15},cyc:1},PCV:{n:'PCV · torneira que vai fechando',p:{mode:'PCV',pinsp:12,ti:1.0,fr:15},cyc:1},TRAP:{n:'Ar aprisionado',p:{vt:500,flow:60,pause:0.3,fr:26,C:60,R:25},cyc:2,steady:true}};
+  let mode='VCV',tc=0,run=true,w=null,sim=null;const speed=0.4;
+  function build(){const M=MODES[mode];if(!w)w=new Wave($('#tbWave'),{lanes:['F','V'],cycles:M.cyc,ann:false,fillFlow:true,phaseLabels:true,auto:false,steady:M.steady,sets:[{p:M.p}]});else{w.cfg.cycles=M.cyc;w.cfg.steady=M.steady;w.cfg.sets=[{p:M.p}];w.compute();}sim=w.sets[0].sim;tc=0;}
+  const TX=(ph,q)=>{if(ph==='i'&&mode==='PCV')return['Enchendo · torneira que vai fechando','No PCV a torneira começa <b>bem aberta</b> e vai fechando sozinha, porque o balde "empurra de volta" à medida que enche. O balde sobe <b>rápido no começo e devagar no fim</b>: o volume sobe em <b>curva</b>.'];
+    if(ph==='i')return['Enchendo · torneira sempre igual','No VCV a torneira fica aberta <b>sempre do mesmo jeito</b> (60 L/min). O balde sobe <b>no mesmo ritmo</b> o tempo todo: o volume sobe em <b>linha reta</b>. A área pintada na curva de fluxo é a água que caiu no balde.'];
+    if(ph==='p')return['Pausa · tudo fechado','Torneira fechada e ralo fechado: <b>fluxo zero</b>. O balde fica parado no mesmo nível. Na curva, o fluxo está na linha do zero e o volume fica "reto" no topo.'];
+    if(mode==='TRAP')return['Esvaziando… mas não deu tempo','O ralo abre e a água sai, mas a próxima enchida <b>começa antes de o balde esvaziar</b>. Sobra água no fundo, ciclo após ciclo: é o <b style="color:var(--red)">ar aprisionado</b>. Na curva, o fluxo abaixo do zero é cortado antes de voltar ao zero.'];
+    return['Esvaziando · o ralo','O ventilador abre o ralo, mas não puxa nada: a água sai <b>sozinha</b>, rápido no começo (balde cheio empurra mais) e devagar no fim. Fluxo <b>abaixo do zero</b> = ar saindo. O balde volta ao fundo.'];};
+  let lastPh='';
+  function frame(dt){if(run)tc=(tc+dt*speed)%(sim.Tt*MODES[mode].cyc);const t=tc%sim.Tt,j=idxAt(sim,t),S=sim.S,q=S.q[j],V=S.V[j],ph=S.ph[j];
+    const qin=Math.max(0,q),qout=Math.max(0,-q);
+    $('#tbStream').setAttribute('height',qin>1?'210':'0');$('#tbStream').setAttribute('width',Math.max(2,qin/60*22));$('#tbStream').setAttribute('x',330-Math.max(2,qin/60*22)/2);
+    $('#tbHandle').setAttribute('transform',`translate(240,60) rotate(${-Math.min(90,qin/60*70)})`);
+    const lvl=Math.max(0,V)/0.8*190;$('#tbWater').setAttribute('y',330-lvl);$('#tbWater').setAttribute('height',lvl);
+    const dw=Math.max(3,qout/60*34);$('#tbDrain').setAttribute('height',qout>1?'34':'0');$('#tbDrain').setAttribute('width',dw);$('#tbDrain').setAttribute('x',680-dw/2);
+    $('#tbF').textContent=(q>=0?'+':'')+fmt(q,0)+' L/min';$('#tbV').textContent=fmt(V*1000,0)+' mL';
+    $('#tbLeft').textContent=(mode==='TRAP'&&t<0.05)?'sobrou água no fundo!':'';
+    const key=ph+mode;if(key!==lastPh){lastPh=key;const T=TX(ph,q);$('#tbTxt').innerHTML=`<h3>${T[0]}</h3><p class="small">${T[1]}</p>`;}
+    w.cur=tc;w.draw(1);}
+  const mb=$('#tbMode');Object.entries(MODES).forEach(([k,v],i)=>{const b=document.createElement('button');b.className='btn'+(i===0?' on':'');b.textContent=v.n;b.onclick=()=>{mode=k;$$('#tbMode .btn').forEach(x=>x.classList.toggle('on',x===b));build();lastPh='';};mb.appendChild(b);});
+  $('#tbPlay').onclick=()=>{run=!run;$('#tbPlay').textContent=run?'⏸ Pausar':'▶ Continuar';};
+  build();loops.push({slide:svg.closest('.slide'),fn:frame});})();
+
+/* ---------- aforismos ATLAS ---------- */
+const AF={
+'01':['A inspiração abre a entrada e guarda a saída: o ar encontra seu caminho.','Válvula inspiratória aberta e expiratória fechada durante a inspiração.'],
+'02':['Na pausa, duas portas fechadas permitem que a pressão conte sua história.','Na pausa, o ar fica parado lá dentro. Sem ar correndo, a pressão da tela passa a ser a pressão que o pulmão está sentindo.'],
+'03':['A expiração começa quando a válvula de saída recebe a palavra.','A válvula expiratória abre, permitindo a saída do ar pelo recolhimento elástico.'],
+'04':['Três atos governam o ciclo: entrada aberta, silêncio fechado, saída livre.','Inspiração, pausa inspiratória (quando aplicada) e expiração.'],
+'05':['Na VCV, o volume é promessa; a pressão é consequência.','No VCV você escolhe quanto ar entra. A pressão da tela é o "troco" que o pulmão devolve: pulmão pior, pressão maior.',1],
+'06':['Na PCV, a pressão dá a ordem; o volume responde conforme o pulmão.','Pressão controlada; o Vt depende da mecânica respiratória, do Ti e do esforço.'],
+'07':['O quadrado denuncia o comando: fluxo na VCV clássica, pressão na PCV.','A curva que sai quadrada é a que você mandou. A curva torta é o pulmão respondendo.'],
+'08':['Quando a mecânica muda, a mesma ordem ventilatória pode produzir outra resposta.','Mudanças de resistência e complacência alteram as pressões na VCV e os volumes na PCV.'],
+'09':['O volume é a memória que o fluxo escreve ao longo do tempo.','O volume deslocado é a integral do fluxo no tempo (a área sob a curva de fluxo).',1],
+'10':['A velocidade do rio não basta; o tempo também determina quanta água passou.','O volume depende da intensidade e da duração do fluxo: a área sob a curva.'],
+'11':['Abaixo do zero, o fluxo expiratório também desenha a quantidade de ar devolvida.','Com o fluxo expiratório negativo, a área abaixo do zero representa o volume expirado.'],
+'12':['Quando o fluxo expiratório não termina, a próxima inspiração pode encontrar ar aprisionado.','Fluxo expiratório ainda presente no início da inspiração seguinte sugere esvaziamento incompleto e auto-PEEP.'],
+'13':['A frequência divide o minuto em janelas; nenhuma respiração recebe tempo infinito.','Tempo total do ciclo = 60 ÷ FR.'],
+'14':['No modo controlado, o ventilador marca o Ti; a mecânica pulmonar determina quanto esvaziamento exige.','O Ti programado e a constante de tempo expiratória (R × C) determinam o esvaziamento.'],
+'15':['O Te é a sobra do relógio, mas a necessidade de expirar pertence ao pulmão.','O ventilador decide quanto tempo empurra. O que sobra é para soltar o ar, mas quem diz se é suficiente é o pulmão: o DPOC precisa de mais tempo.',1],
+'16':['Aumentar a frequência pode roubar expiração e transformar ar não eliminado em hiperinsuflação.','Te curto demais favorece aprisionamento aéreo e hiperinsuflação dinâmica.'],
+'17':['O pico paga dois pedágios: resistência ao movimento e distensão elástica.','Em paciente passivo, a PIP inclui pressão resistiva, pressão elástica e PEEP.'],
+'18':['Do pico até P1, o atrito cede; de P1 ao platô, o sistema continua se acomodando.','Queda rápida (resistiva) seguida de redistribuição de gás e relaxamento viscoelástico durante a pausa.'],
+'19':['O platô é a pressão sem trânsito: quando o fluxo silencia, os alvéolos se revelam.','Enquanto o ar corre, parte da pressão é gasta no tubo. Quando o ar para, a pressão da tela fica igual à do alvéolo: isso é o platô.',1],
+'20':['O disparo inaugura a inspiração; a ciclagem decide quando ela termina.','Disparo é o que começa a respiração. Ciclagem é o que termina.'],
+'21':['Esforço ineficaz é um pedido respiratório que não consegue acionar o ventilador.','O paciente fez força para respirar, mas o ventilador não percebeu. Na curva aparece um "tremor" no fluxo, sem respiração nova.'],
+'22':['O duplo disparo pode transformar um esforço prolongado em duas insuflações quase consecutivas.','Esforço neural que persiste após a ciclagem pode gerar dois ciclos e empilhamento de volume.'],
+'23':['A tela mede sinais; o paciente vive as consequências.','Os números do ventilador precisam ser integrados à oxigenação, à hemodinâmica, ao esforço e à doença pulmonar.'],
+'24':['Um ajuste elegante pode se tornar inadequado quando o pulmão muda.','A mecânica e as necessidades ventilatórias mudam: reavalie sempre.'],
+'25':['O ventilador entrega números; a prudência pergunta que pulmão os produziu.','Antes de mexer no botão, pergunte: que pulmão está gerando esse número? A mesma pressão de 35 pode ser um tubo dobrado ou um pulmão duro.',1]};
+$$('.afo[data-af]').forEach(el=>{const a=AF[el.dataset.af];el.innerHTML=`<div class="afo-q">${a[2]?'<span class="afo-star">★</span> ':''}“${a[0]}”</div><button class="afo-b">o que isso quer dizer?</button><div class="afo-f hide"><b>Em palavras simples:</b> ${a[1]}</div>`;
+  el.querySelector('.afo-b').onclick=()=>{el.querySelector('.afo-f').classList.toggle('hide');};});
+$$('.portal[data-af]').forEach(el=>{const a=AF[el.dataset.af];const sl=el.closest('.slide');
+  el.innerHTML=`<div class="portal-in"><div class="kicker" style="justify-content:center"><span class="pill">★ Aforismo</span> Interprete antes de ver</div><p class="portal-q">“${a[0]}”</p><p class="portal-ask">O que esta frase quer dizer? Discuta antes de abrir o slide.</p><div class="portal-f hide"><b>Em palavras simples:</b> ${a[1]}</div><div class="row" style="justify-content:center;margin-top:18px"><button class="btn ghost" data-pa="f">Mostrar o significado</button><button class="btn on" data-pa="o">Abrir o slide →</button></div><p class="xs muted" style="margin-top:14px">Dica: → também abre o slide · ★ no canto reabre a frase</p></div>`;
+  el.querySelector('[data-pa="f"]').onclick=()=>el.querySelector('.portal-f').classList.toggle('hide');
+  el.querySelector('[data-pa="o"]').onclick=()=>openPortal(el);
+  const rb=document.createElement('button');rb.className='portal-re';rb.textContent='★';rb.title='Reabrir o aforismo';rb.onclick=()=>{el.classList.remove('done');sl.scrollTop=0;};sl.appendChild(rb);});
+function openPortal(el){el.classList.add('done');setTimeout(()=>{window.dispatchEvent(new Event('resize'));const a=$('.slide.active');WAVES.forEach(w=>{if(w.slide===a&&w.cfg.auto!==false&&w.c.offsetParent!==null)w.play();});},60);}
+function portalOpen(){const p=$('.slide.active .portal:not(.done)');if(p){openPortal(p);return true;}return false;}
+
+/* =================== NAVEGAÇÃO =================== */
+const slides=$$('.slide');let idx=0;
+$('#idxList').innerHTML=slides.map((s,i)=>`<li data-i="${i}">${s.dataset.title}</li>`).join('');
+$$('#idxList li').forEach(li=>li.onclick=()=>{go(+li.dataset.i);$('#index').classList.remove('on');});
+function go(i){idx=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,j)=>s.classList.toggle('active',j===idx));
+  $('#cnt').textContent=(idx+1)+' / '+slides.length;$('#prog i').style.width=((idx+1)/slides.length*100)+'%';
+  $('#notesTxt').textContent=slides[idx].dataset.notes||'—';
+  try{history.replaceState(null,'','#s'+(idx+1));}catch(e){}
+  setTimeout(()=>{window.dispatchEvent(new Event('resize'));document.dispatchEvent(new Event('slidechange'));},30);}
+$('#bPrev').onclick=()=>go(idx-1);$('#bNext').onclick=()=>{if(!portalOpen())go(idx+1);};
+$('#bNotes').onclick=()=>$('#notes').classList.toggle('on');$('#bIdx').onclick=()=>$('#index').classList.toggle('on');
+$('#bFs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();if(!portalOpen())go(idx+1);}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(idx-1);}
+  else if(e.key==='n'||e.key==='N')$('#notes').classList.toggle('on');else if(e.key==='i'||e.key==='I')$('#index').classList.toggle('on');
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);});
+let tx=null,ty=null;document.addEventListener('touchstart',e=>{const t=e.target;if(t.closest('input,canvas,button,.opt'))return;tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+document.addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){if(dx<0){if(!portalOpen())go(idx+1);}else go(idx-1);}tx=null;},{passive:true});
+const h=parseInt((location.hash||'').replace('#s',''),10);go(isFinite(h)&&h>0?h-1:0);
+</script>
+</body>
+</html>
